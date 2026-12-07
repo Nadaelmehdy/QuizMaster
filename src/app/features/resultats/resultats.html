@@ -1,62 +1,136 @@
+<main class="resultats">
+  @if (donnees(); as data) {
+    <!-- A. En-tête -->
+    <header class="entete">
+      <span class="badge">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 9.2 8.3 2.5 9l5 4.6L6 20.3l6-3.4 6 3.4-1.5-6.7 5-4.6-6.7-.7L12 2Z"/></svg>
+        Résultats
+      </span>
+      <h1 class="entete__titre">Quiz <span class="accent">terminé !</span></h1>
+      <p class="entete__quiz">{{ titreQuiz() }}</p>
+    </header>
 
-<section class="resultats">
-
-  @if (quiz(); as q) {
-
-    <div class="result-card">
-
-      <div class="result-icon">🏆</div>
-
-      <h1>Quiz terminé !</h1>
-
-      <p class="quiz-title">{{ q.titre }}</p>
-
-      <div class="score-circle">
-        <span class="percentage">{{ pourcentage() }}%</span>
-        <span class="score-label">Votre résultat</span>
-      </div>
-
-      <div class="score-details">
-
-        <div class="detail-card">
-          <span class="detail-icon">✅</span>
-          <h2>{{ score() }}</h2>
-          <p>Bonnes réponses</p>
+    <!-- B + C. Score principal et statistiques -->
+    <section class="synthese" aria-label="Synthèse du score">
+      <article class="carte carte--score" [attr.data-niveau]="appreciation().niveau">
+        <div class="anneau" role="img"
+             [attr.aria-label]="'Score : ' + score() + ' sur ' + total() + ', soit ' + pourcentage() + ' pour cent'">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="anneau__piste" cx="60" cy="60" r="52" />
+            <circle class="anneau__valeur" cx="60" cy="60" r="52"
+                    [style.stroke-dasharray]="circonference"
+                    [style.stroke-dashoffset]="decalageAnneau()" />
+          </svg>
+          <div class="anneau__centre">
+            <strong>{{ score() }}<small> / {{ total() }}</small></strong>
+            <span>Score final</span>
+          </div>
         </div>
 
-        <div class="detail-card">
-          <span class="detail-icon">📝</span>
-          <h2>{{ totalQuestions() }}</h2>
-          <p>Total des questions</p>
-        </div>
+        <div class="score__texte">
+          <div class="score__ligne">
+            <span class="score__pourcent">{{ pourcentage() }}%</span>
+            <span class="score__libelle">de réussite</span>
+          </div>
 
+          <div class="barre" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+               [attr.aria-valuenow]="pourcentage()" aria-label="Taux de réussite">
+            <div class="barre__remplie" [style.width.%]="pourcentage()"></div>
+          </div>
+
+          <h2 class="score__titre">{{ appreciation().titre }}</h2>
+          <p class="score__message">{{ appreciation().message }}</p>
+        </div>
+      </article>
+
+      <div class="stats">
+        <article class="carte carte--stat carte--ok">
+          <span class="stat__icone" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+          </span>
+          <div>
+            <span class="stat__libelle">Bonnes réponses</span>
+            <strong class="stat__valeur">{{ bonnesReponses() }}</strong>
+          </div>
+        </article>
+
+        <article class="carte carte--stat carte--ko">
+          <span class="stat__icone" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11"/></svg>
+          </span>
+          <div>
+            <span class="stat__libelle">Mauvaises réponses</span>
+            <strong class="stat__valeur">{{ mauvaisesReponses() }}</strong>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- D. Récapitulatif -->
+    <section class="carte recap" aria-labelledby="recap-titre">
+      <div class="recap__tete">
+        <h2 id="recap-titre">Récapitulatif des réponses</h2>
+        <span class="recap__compteur">{{ details().length }} questions</span>
       </div>
 
-      <div class="feedback">
-        @if (pourcentage() >= 80) {
-          <h2>Excellent travail ! 🎉</h2>
-          <p>Vous maîtrisez très bien ce sujet.</p>
-        } @else if (pourcentage() >= 50) {
-          <h2>Bon travail ! 👏</h2>
-          <p>Continuez à vous entraîner pour progresser.</p>
-        } @else {
-          <h2>Ne baissez pas les bras ! 💪</h2>
-          <p>Réessayez pour améliorer votre résultat.</p>
+      <ol class="recap__liste">
+        @for (d of details(); track $index) {
+          <li class="question" [class.question--ok]="d.correcte" [class.question--ko]="!d.correcte">
+            <span class="question__num">{{ $index + 1 }}</span>
+
+            <div class="question__corps">
+              <p class="question__enonce">{{ d.question }}</p>
+
+              <dl class="question__reponses">
+                <div class="reponse reponse--choisie">
+                  <dt>Votre réponse</dt>
+                  <dd>{{ d.reponseChoisie || 'Aucune réponse' }}</dd>
+                </div>
+                @if (!d.correcte) {
+                  <div class="reponse reponse--bonne">
+                    <dt>Bonne réponse</dt>
+                    <dd>{{ d.bonneReponse }}</dd>
+                  </div>
+                }
+              </dl>
+            </div>
+
+            <span class="statut">
+              @if (d.correcte) {
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                Correcte
+              } @else {
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11m0-11-11 11"/></svg>
+                Incorrecte
+              }
+            </span>
+          </li>
         }
-      </div>
+      </ol>
+    </section>
 
-      <div class="actions">
-        <button type="button" class="replay-btn" (click)="rejouer()">
-          Rejouer
-        </button>
-
-        <button type="button" class="catalogue-btn" (click)="retournerCatalogue()">
-          Retour au catalogue
-        </button>
-      </div>
-
-    </div>
-
+    <!-- E. Actions -->
+    <section class="actions" aria-label="Actions">
+      <button type="button" class="btn btn--primaire" (click)="rejouer()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.5h-4.5"/></svg>
+        Rejouer
+      </button>
+      <a class="btn btn--secondaire" [routerLink]="routeCatalogue">
+        Retour au catalogue
+      </a>
+    </section>
+  } @else {
+    <!-- Données absentes ou invalides -->
+    <section class="carte vide">
+      <span class="vide__icone" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 8v5m0 3.5v.01M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+      </span>
+      <h1>Aucun résultat à afficher</h1>
+      <p>
+        Les résultats d’un quiz n’ont pas été trouvés. Passez un quiz depuis le
+        catalogue pour voir votre score ici.
+      </p>
+      <a class="btn btn--primaire" [routerLink]="routeCatalogue">Retour au catalogue</a>
+    </section>
   }
-
-</section>
+</main>
