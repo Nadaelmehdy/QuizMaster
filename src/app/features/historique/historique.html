@@ -1,0 +1,55 @@
+
+<section class="historique">
+
+  <header class="historique-header">
+    <div>
+      <h1>Historique des parties</h1>
+      <p>Retrouvez vos 10 dernières parties jouées.</p>
+    </div>
+
+    @if (historique().length > 0) {
+      <button
+        type="button"
+        class="delete-btn"
+        (click)="supprimerHistorique()"
+      >
+        Supprimer l'historique
+      </button>
+    }
+  </header>
+
+  @if (historique().length > 0) {
+
+    <div class="historique-list">
+
+      @for (resultat of historique(); track resultat.id) {
+
+        <article class="historique-card">
+
+          <div class="result-info">
+            <h2>{{ resultat.quizTitre }}</h2>
+            <p>{{ resultat.date | date:'dd/MM/yyyy à HH:mm' }}</p>
+          </div>
+
+          <div class="result-score">
+            <strong>{{ resultat.score }} / {{ resultat.totalQuestions }}</strong>
+            <span>{{ resultat.pourcentage }}%</span>
+          </div>
+
+        </article>
+
+      }
+
+    </div>
+
+  } @else {
+
+    <div class="empty-history">
+      <span>📋</span>
+      <h2>Aucune partie jouée</h2>
+      <p>Vos résultats apparaîtront ici après avoir terminé un quiz.</p>
+    </div>
+
+  }
+
+</section>

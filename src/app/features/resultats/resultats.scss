@@ -1,0 +1,144 @@
+
+.resultats {
+  min-height: 80vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 35px 20px;
+  background: #f8fafc;
+}
+
+.result-card {
+  width: 100%;
+  max-width: 650px;
+  padding: 40px;
+  text-align: center;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+
+  > h1 {
+    color: #1e293b;
+    font-size: 30px;
+    margin: 15px 0 8px;
+  }
+}
+
+.result-icon {
+  font-size: 65px;
+}
+
+.quiz-title {
+  color: #64748b;
+  margin-bottom: 30px;
+}
+
+.score-circle {
+  width: 180px;
+  height: 180px;
+  margin: 0 auto 30px;
+  border: 10px solid #ddd6fe;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: #f5f3ff;
+}
+
+.percentage {
+  color: #6d28d9;
+  font-size: 42px;
+  font-weight: 800;
+}
+
+.score-label {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.score-details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.detail-card {
+  padding: 20px;
+  background: #f8fafc;
+  border-radius: 12px;
+
+  h2 {
+    color: #6d28d9;
+    font-size: 25px;
+    margin: 8px 0;
+  }
+
+  p {
+    color: #64748b;
+    font-size: 14px;
+  }
+}
+
+.detail-icon {
+  font-size: 25px;
+}
+
+.feedback {
+  margin-bottom: 30px;
+
+  h2 {
+    color: #1e293b;
+    font-size: 21px;
+    margin-bottom: 8px;
+  }
+
+  p {
+    color: #64748b;
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  button {
+    padding: 13px 20px;
+    border: none;
+    border-radius: 9px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+
+.replay-btn {
+  background: #6d28d9;
+  color: white;
+}
+
+.catalogue-btn {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+@media (max-width: 500px) {
+  .result-card {
+    padding: 25px 18px;
+  }
+
+  .score-details {
+    grid-template-columns: 1fr;
+  }
+
+  .actions {
+    flex-direction: column;
+
+    button {
+      width: 100%;
+    }
+  }
+}

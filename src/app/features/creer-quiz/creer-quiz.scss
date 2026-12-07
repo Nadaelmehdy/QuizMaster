@@ -1,0 +1,151 @@
+
+.creation {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 32px 20px;
+
+  header {
+    margin-bottom: 30px;
+
+    h1 {
+      color: #1e293b;
+      font-size: 30px;
+      margin-bottom: 8px;
+    }
+
+    p {
+      color: #64748b;
+    }
+  }
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+
+  label {
+    font-weight: 600;
+    color: #334155;
+  }
+
+  input,
+  textarea,
+  select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+    box-sizing: border-box;
+  }
+
+  textarea {
+    min-height: 90px;
+    resize: vertical;
+  }
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.question-card {
+  padding: 22px;
+  margin-bottom: 20px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+}
+
+.question-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+
+  h2 {
+    color: #6d28d9;
+    font-size: 19px;
+  }
+}
+
+.answers {
+  display: grid;
+  gap: 12px;
+}
+
+.answer-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  > input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+  }
+}
+
+.correct-choice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #15803d;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+button {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.add-btn {
+  background: #ede9fe;
+  color: #6d28d9;
+  margin-bottom: 20px;
+}
+
+.submit-btn {
+  display: block;
+  width: 100%;
+  background: #6d28d9;
+  color: white;
+}
+
+.delete-btn {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.message {
+  margin-top: 16px;
+  padding: 12px;
+  background: #f1f5f9;
+  border-radius: 8px;
+  color: #334155;
+}
+
+@media (max-width: 700px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .answer-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .question-heading h2 {
+    font-size: 17px;
+  }
+}

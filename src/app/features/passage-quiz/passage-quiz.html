@@ -1,0 +1,78 @@
+
+<section class="passage">
+
+  @if (quiz(); as q) {
+
+    <header class="quiz-header">
+      <h1>{{ q.titre }}</h1>
+
+      <div class="quiz-info">
+        <span>Question {{ indexQuestion() + 1 }} / {{ nombreQuestions() }}</span>
+        <span>Score : {{ score() }}</span>
+        <span>Temps restant : {{ timer.tempsRestant() }} s</span>
+      </div>
+    </header>
+
+    <div class="progress-container">
+      <div
+        class="progress-bar"
+        [style.width.%]="progression()">
+      </div>
+    </div>
+
+    @if (questionActuelle(); as question) {
+
+      <article class="question-card">
+
+        <h2>{{ question.enonce }}</h2>
+
+        <div class="answers">
+          @for (reponse of question.reponses; track reponse.id; let i = $index) {
+
+            <button
+              type="button"
+              class="answer-btn"
+              [class.selected]="reponseSelectionnee() === i"
+              [class.correct]="correctionVisible() && reponse.estCorrecte"
+              [class.incorrect]="correctionVisible() && reponseSelectionnee() === i && !reponse.estCorrecte"
+              [disabled]="correctionVisible()"
+              (click)="choisirReponse(i)">
+              {{ reponse.texte }}
+            </button>
+
+          }
+        </div>
+
+        @if (correctionVisible()) {
+
+          <div class="correction">
+
+            @if (reponseSelectionnee() === null) {
+              <p class="error">Temps écoulé !</p>
+            } @else if (question.reponses[reponseSelectionnee()!].estCorrecte) {
+              <p class="success">Bonne réponse !</p>
+            } @else {
+              <p class="error">Mauvaise réponse !</p>
+            }
+
+            @if (question.explication) {
+              <p>{{ question.explication }}</p>
+            }
+
+            <button type="button" (click)="questionSuivante()">
+              {{ indexQuestion() === nombreQuestions() - 1
+                ? 'Terminer le quiz'
+                : 'Question suivante' }}
+            </button>
+
+          </div>
+
+        }
+
+      </article>
+
+    }
+
+  }
+
+</section>

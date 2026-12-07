@@ -1,0 +1,32 @@
+
+{
+  "app": {
+    "title": "QuizMaster",
+    "welcome": "Welcome to QuizMaster",
+    "description": "Test your knowledge and improve your skills."
+  },
+  "menu": {
+    "home": "Home",
+    "catalogue": "Catalogue",
+    "create": "Create a quiz",
+    "history": "History",
+    "language": "Language"
+  },
+  "quiz": {
+    "start": "Start",
+    "next": "Next",
+    "previous": "Previous",
+    "finish": "Finish",
+    "question": "Question",
+    "score": "Score",
+    "time": "Time remaining",
+    "correct": "Correct answer!",
+    "incorrect": "Wrong answer!",
+    "replay": "Play again"
+  },
+  "results": {
+    "title": "Results",
+    "percentage": "Percentage",
+    "back": "Back to home"
+  }
+}

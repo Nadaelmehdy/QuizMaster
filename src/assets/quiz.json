@@ -1,0 +1,92 @@
+[
+  {
+    "id": 1,
+    "titre": "Culture générale",
+    "description": "Testez vos connaissances générales.",
+    "categorie": "Culture",
+    "difficulte": "Facile",
+    "tempsParQuestion": 20,
+    "questions": [
+      {
+        "id": 1,
+        "enonce": "Quelle est la capitale du Maroc ?",
+        "reponses": [
+          { "id": 1, "texte": "Rabat", "estCorrecte": true },
+          { "id": 2, "texte": "Casablanca", "estCorrecte": false },
+          { "id": 3, "texte": "Tanger", "estCorrecte": false },
+          { "id": 4, "texte": "Fès", "estCorrecte": false }
+        ]
+      },
+      {
+        "id": 2,
+        "enonce": "Combien y a-t-il de continents ?",
+        "reponses": [
+          { "id": 1, "texte": "5", "estCorrecte": false },
+          { "id": 2, "texte": "6", "estCorrecte": false },
+          { "id": 3, "texte": "7", "estCorrecte": true },
+          { "id": 4, "texte": "8", "estCorrecte": false }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "titre": "Informatique",
+    "description": "Découvrez les bases de l'informatique.",
+    "categorie": "Technologie",
+    "difficulte": "Moyen",
+    "tempsParQuestion": 30,
+    "questions": [
+      {
+        "id": 1,
+        "enonce": "Que signifie HTML ?",
+        "reponses": [
+          { "id": 1, "texte": "HyperText Markup Language", "estCorrecte": true },
+          { "id": 2, "texte": "HighText Machine Language", "estCorrecte": false },
+          { "id": 3, "texte": "HyperTool Multi Language", "estCorrecte": false },
+          { "id": 4, "texte": "HomeText Markup Language", "estCorrecte": false }
+        ]
+      },
+      {
+        "id": 2,
+        "enonce": "Quel langage est utilisé avec Angular ?",
+        "reponses": [
+          { "id": 1, "texte": "Python", "estCorrecte": false },
+          { "id": 2, "texte": "TypeScript", "estCorrecte": true },
+          { "id": 3, "texte": "C", "estCorrecte": false },
+          { "id": 4, "texte": "PHP", "estCorrecte": false }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "titre": "Sciences",
+    "description": "Quelques questions sur les sciences.",
+    "categorie": "Sciences",
+    "difficulte": "Difficile",
+    "tempsParQuestion": 25,
+    "questions": [
+      {
+        "id": 1,
+        "enonce": "Quelle est la formule chimique de l'eau ?",
+        "reponses": [
+          { "id": 1, "texte": "CO2", "estCorrecte": false },
+          { "id": 2, "texte": "O2", "estCorrecte": false },
+          { "id": 3, "texte": "H2O", "estCorrecte": true },
+          { "id": 4, "texte": "NaCl", "estCorrecte": false }
+        ]
+      },
+      {
+        "id": 2,
+        "enonce": "Quelle planète est la plus proche du Soleil ?",
+        "reponses": [
+          { "id": 1, "texte": "Vénus", "estCorrecte": false },
+          { "id": 2, "texte": "Mars", "estCorrecte": false },
+          { "id": 3, "texte": "Mercure", "estCorrecte": true },
+          { "id": 4, "texte": "Jupiter", "estCorrecte": false }
+        ]
+      }
+    ]
+  }
+]

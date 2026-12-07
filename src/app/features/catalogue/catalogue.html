@@ -1,0 +1,47 @@
+
+<section class="catalogue">
+  <header class="catalogue-header">
+    <h1>Catalogue des Quiz</h1>
+    <p>Découvrez nos quiz et testez vos connaissances.</p>
+  </header>
+
+  <div class="filtres">
+    <input
+      type="text"
+      placeholder="Rechercher un quiz..."
+      (input)="changerRecherche($any($event.target).value)"
+    />
+
+    <select
+      (change)="changerCategorie($any($event.target).value)"
+    >
+      @for (categorie of categories(); track categorie) {
+        <option [value]="categorie">{{ categorie }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="quiz-list">
+    @for (quiz of quizzesFiltres(); track quiz.id) {
+      <article class="quiz-card">
+        <span class="categorie">{{ quiz.categorie }}</span>
+
+        <h2>{{ quiz.titre }}</h2>
+
+        <p>{{ quiz.description }}</p>
+
+        <div class="quiz-info">
+          <span>{{ quiz.difficulte }}</span>
+          <span>{{ quiz.questions.length }} questions</span>
+          <span>{{ quiz.tempsParQuestion }} sec/question</span>
+        </div>
+
+        <button type="button" disabled>
+          Commencer bientôt
+        </button>
+      </article>
+    } @empty {
+      <p class="empty">Aucun quiz trouvé.</p>
+    }
+  </div>
+</section>

@@ -1,0 +1,32 @@
+
+{
+  "app": {
+    "title": "QuizMaster",
+    "welcome": "مرحبا بك في QuizMaster",
+    "description": "اختبر معلوماتك وطوّر مهاراتك."
+  },
+  "menu": {
+    "home": "الرئيسية",
+    "catalogue": "الاختبارات",
+    "create": "إنشاء اختبار",
+    "history": "السجل",
+    "language": "اللغة"
+  },
+  "quiz": {
+    "start": "ابدأ",
+    "next": "التالي",
+    "previous": "السابق",
+    "finish": "إنهاء",
+    "question": "السؤال",
+    "score": "النقطة",
+    "time": "الوقت المتبقي",
+    "correct": "إجابة صحيحة!",
+    "incorrect": "إجابة خاطئة!",
+    "replay": "أعد المحاولة"
+  },
+  "results": {
+    "title": "النتائج",
+    "percentage": "النسبة المئوية",
+    "back": "العودة إلى الرئيسية"
+  }
+}
