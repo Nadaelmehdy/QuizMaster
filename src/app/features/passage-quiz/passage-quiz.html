@@ -1,78 +1,137 @@
-
 <section class="passage">
 
   @if (quiz(); as q) {
 
     <header class="quiz-header">
-      <h1>{{ q.titre }}</h1>
-
-      <div class="quiz-info">
-        <span>Question {{ indexQuestion() + 1 }} / {{ nombreQuestions() }}</span>
-        <span>Score : {{ score() }}</span>
-        <span>Temps restant : {{ timer.tempsRestant() }} s</span>
+      <div>
+        <span class="badge">{{ q.categorie }} · {{ q.difficulte }}</span>
+        <h1>{{ titre().debut }} <span>{{ titre().fin }}</span></h1>
+        @if (q.description) {
+          <p class="sous-titre">{{ q.description }}</p>
+        }
       </div>
+
+      <a class="btn-blanc" routerLink="/catalogue">← Retour au catalogue</a>
     </header>
-
-    <div class="progress-container">
-      <div
-        class="progress-bar"
-        [style.width.%]="progression()">
-      </div>
-    </div>
 
     @if (questionActuelle(); as question) {
 
-      <article class="question-card">
+      <div class="layout">
 
-        <h2>{{ question.enonce }}</h2>
+        <article class="question-card">
 
-        <div class="answers">
-          @for (reponse of question.reponses; track reponse.id; let i = $index) {
+          <div class="question-top">
+            <span class="numero">Question {{ indexQuestion() + 1 }} / {{ nombreQuestions() }}</span>
 
-            <button
-              type="button"
-              class="answer-btn"
-              [class.selected]="reponseSelectionnee() === i"
-              [class.correct]="correctionVisible() && reponse.estCorrecte"
-              [class.incorrect]="correctionVisible() && reponseSelectionnee() === i && !reponse.estCorrecte"
-              [disabled]="correctionVisible()"
-              (click)="choisirReponse(i)">
-              {{ reponse.texte }}
-            </button>
-
-          }
-        </div>
-
-        @if (correctionVisible()) {
-
-          <div class="correction">
-
-            @if (reponseSelectionnee() === null) {
-              <p class="error">Temps écoulé !</p>
-            } @else if (question.reponses[reponseSelectionnee()!].estCorrecte) {
-              <p class="success">Bonne réponse !</p>
-            } @else {
-              <p class="error">Mauvaise réponse !</p>
-            }
-
-            @if (question.explication) {
-              <p>{{ question.explication }}</p>
-            }
-
-            <button type="button" (click)="questionSuivante()">
-              {{ indexQuestion() === nombreQuestions() - 1
-                ? 'Terminer le quiz'
-                : 'Question suivante' }}
-            </button>
-
+            <div
+              class="progress-container"
+              role="progressbar"
+              aria-label="Progression du quiz"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-valuenow]="progression()">
+              <div class="progress-bar" [style.width.%]="progression()"></div>
+            </div>
           </div>
 
-        }
+          <h2>{{ question.enonce }}</h2>
 
-      </article>
+          <div class="answers">
+            @for (reponse of question.reponses; track reponse.id; let i = $index) {
 
+              <button
+                type="button"
+                class="answer-btn"
+                [class.selected]="reponseSelectionnee() === i"
+                [class.correct]="correctionVisible() && reponse.estCorrecte"
+                [class.incorrect]="correctionVisible() && reponseSelectionnee() === i && !reponse.estCorrecte"
+                [disabled]="correctionVisible()"
+                (click)="choisirReponse(i)">
+                <span class="lettre" aria-hidden="true">{{ 'ABCDEFGH'[i] }}</span>
+                <span>{{ reponse.texte }}</span>
+              </button>
+
+            }
+          </div>
+
+          @if (correctionVisible()) {
+
+            <div class="correction" aria-live="polite">
+
+              <div>
+                @if (reponseSelectionnee() === null) {
+                  <p class="error">Temps écoulé !</p>
+                } @else if (question.reponses[reponseSelectionnee()!].estCorrecte) {
+                  <p class="success">Bonne réponse !</p>
+                } @else {
+                  <p class="error">Mauvaise réponse !</p>
+                }
+
+                @if (question.explication) {
+                  <p>{{ question.explication }}</p>
+                }
+              </div>
+
+              <button type="button" class="next-btn" (click)="questionSuivante()">
+                ▶ {{ indexQuestion() === nombreQuestions() - 1
+                  ? 'Terminer le quiz'
+                  : 'Question suivante' }}
+              </button>
+
+            </div>
+
+          }
+
+        </article>
+
+        <aside class="sidebar">
+
+          <div class="timer-card">
+            <div
+              class="ring"
+              [class.urgent]="!correctionVisible() && timer.tempsRestant() <= 5"
+              [style.--temps]="pourcentageTemps()">
+              <div class="ring-inner">
+                <strong>{{ timer.tempsRestant() }} s</strong>
+                <small>Temps restant</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="score-card">
+            <div class="score-top">
+              <span>Score : {{ score() }}</span>
+              <small>Répondues : {{ nombreRepondues() }} · Restantes : {{ nombreRestantes() }}</small>
+            </div>
+
+            <ol>
+              @for (etat of etapes(); track $index) {
+                <li [class]="etat">
+                  <span>Question {{ $index + 1 }}</span>
+                  <span class="pastille" aria-hidden="true">
+                    {{ etat === 'juste' ? '✓' : etat === 'fausse' ? '✕' : etat === 'expiree' ? '–' : '' }}
+                  </span>
+                </li>
+              }
+            </ol>
+          </div>
+
+        </aside>
+
+      </div>
+
+    } @else {
+      <div class="etat-vide">
+        <h2>Ce quiz ne contient aucune question</h2>
+        <a class="btn-violet" routerLink="/catalogue">Découvrir les quiz</a>
+      </div>
     }
 
+  } @else {
+    <div class="etat-vide">
+      <h2>Chargement du quiz…</h2>
+      <a class="btn-blanc" routerLink="/catalogue">← Retour au catalogue</a>
+    </div>
   }
 
 </section>
