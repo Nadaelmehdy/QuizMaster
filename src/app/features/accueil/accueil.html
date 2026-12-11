@@ -1,69 +1,98 @@
+<main class="qm-page">
+  <div class="qm-conteneur">
 
-<section class="accueil">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero__texte">
+        <span class="qm-badge">
+          <svg class="qm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+          Plateforme de quiz
+        </span>
+        <h1 class="qm-titre hero__titre">Testez vos connaissances, <span class="qm-accent">un quiz à la fois</span></h1>
+        <p class="hero__lead">
+          Choisissez un sujet, répondez avant la fin du chrono et suivez vos progrès partie après partie.
+        </p>
+        <div class="hero__actions">
+          <a class="qm-btn qm-btn--primaire" routerLink="/catalogue">
+            <svg class="qm-ico qm-ico--plein" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg>
+            Découvrir les quiz
+          </a>
+          <a class="qm-btn qm-btn--secondaire" routerLink="/creer-quiz">Créer un quiz</a>
+        </div>
+      </div>
 
-  <div class="hero">
-    <div class="hero-content">
-      <h1>Bienvenue sur QuizMaster !</h1>
+      <!-- Aperçu d'une partie (décoratif) -->
+      <div class="apercu" aria-hidden="true">
+        <div class="apercu__carte">
+          <div class="prog"><span>Question 2 / 2</span><i></i></div>
+          <p class="apercu__question">Combien y a-t-il de continents ?</p>
+          <div class="opt"><b>A</b>5</div>
+          <div class="opt opt--ko"><b>B</b>6</div>
+          <div class="opt opt--ok"><b>C</b>7</div>
+          <div class="opt"><b>D</b>8</div>
+        </div>
+        <div class="apercu__score">
+          <strong>Score : 1</strong>
+          <span>Répondues : 2 · Restantes : 0</span>
+        </div>
+      </div>
+    </section>
 
-      <p>
-        Testez vos connaissances, découvrez de nouveaux sujets
-        et améliorez vos compétences grâce à nos quiz.
-      </p>
+    <!-- Chiffres clés -->
+    <section class="chiffres" aria-label="Chiffres clés">
+      <div><strong>{{ nombreQuiz() }}</strong><span>Quiz disponibles</span></div>
+      <div><strong>{{ nombreQuestions() }}</strong><span>Questions au total</span></div>
+      <div><strong>3</strong><span>Niveaux de difficulté</span></div>
+    </section>
 
-      <a routerLink="/catalogue" class="btn-primary">
-        Découvrir les quiz
-      </a>
-    </div>
+    <!-- Comment ça marche -->
+    <section aria-labelledby="etapes-titre">
+      <h2 id="etapes-titre" class="section-titre">Comment ça marche ?</h2>
+      <ol class="etapes">
+        <li>
+          <span class="etapes__num">1</span>
+          <h3>Choisissez un quiz</h3>
+          <p>Filtrez le catalogue par catégorie ou par niveau de difficulté.</p>
+        </li>
+        <li>
+          <span class="etapes__num">2</span>
+          <h3>Répondez contre la montre</h3>
+          <p>Chaque question a son chrono. La bonne réponse s’affiche dès que vous validez.</p>
+        </li>
+        <li>
+          <span class="etapes__num">3</span>
+          <h3>Consultez votre score</h3>
+          <p>Retrouvez le détail de vos réponses et l’historique de vos parties.</p>
+        </li>
+      </ol>
+    </section>
 
-    <div class="hero-icon">
-      🧠
-    </div>
+    <!-- Quiz à découvrir -->
+    <section aria-labelledby="quiz-titre">
+      <div class="section-tete">
+        <h2 id="quiz-titre" class="section-titre">Quiz à découvrir</h2>
+        <a class="lien" routerLink="/catalogue">Voir tout le catalogue</a>
+      </div>
+      <div class="grille">
+        @for (quiz of aLaUne(); track quiz.id) {
+          <app-carte-quiz [quiz]="quiz" />
+        } @empty {
+          <p class="vide">Aucun quiz disponible pour le moment.</p>
+        }
+      </div>
+    </section>
+
+    <!-- Appel à l'action -->
+    <section class="cta">
+      <div>
+        <h2>Prêt à relever le défi ?</h2>
+        <p>Lancez votre première partie en quelques secondes.</p>
+      </div>
+      <div class="cta__actions">
+        <a class="qm-btn cta__clair" routerLink="/catalogue">Jouer maintenant</a>
+        <a class="qm-btn cta__fantome" routerLink="/historique">Mon historique</a>
+      </div>
+    </section>
+
   </div>
-
-  <div class="stats">
-    <div class="stat-card">
-      <span class="stat-icon">📚</span>
-      <h2>{{ nombreQuiz() }}</h2>
-      <p>Quiz disponibles</p>
-    </div>
-
-    <div class="stat-card">
-      <span class="stat-icon">🎯</span>
-      <h2>3</h2>
-      <p>Niveaux de difficulté</p>
-    </div>
-
-    <div class="stat-card">
-      <span class="stat-icon">🌍</span>
-      <h2>3</h2>
-      <p>Langues disponibles</p>
-    </div>
-  </div>
-
-  <div class="recent-section">
-    <h2>Nos quiz disponibles</h2>
-    <p>Choisissez un quiz et commencez à jouer !</p>
-
-    <div class="quiz-grid">
-      @for (quiz of quizzes().slice(0, 3); track quiz.id) {
-        <article class="quiz-card">
-          <span class="category">{{ quiz.categorie }}</span>
-
-          <h3>{{ quiz.titre }}</h3>
-
-          <p>{{ quiz.description }}</p>
-
-          <div class="quiz-details">
-            <span>{{ quiz.difficulte }}</span>
-            <span>{{ quiz.questions.length }} questions</span>
-          </div>
-
-          <a routerLink="/catalogue">Voir le catalogue →</a>
-        </article>
-      } @empty {
-        <p>Aucun quiz disponible pour le moment.</p>
-      }
-    </div>
-  </div>
-
-</section>
+</main>

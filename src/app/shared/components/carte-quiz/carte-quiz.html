@@ -1,1 +1,28 @@
-<p>carte-quiz works!</p>
+@if (quiz(); as q) {
+  <article class="carte">
+    <div class="haut">
+      <span class="monogramme" aria-hidden="true">{{ q.categorie.charAt(0) }}</span>
+      <span class="niveau" [attr.data-niveau]="niveau()">{{ q.difficulte }}</span>
+    </div>
+
+    <p class="categorie">{{ q.categorie }}</p>
+    <h3>{{ q.titre }}</h3>
+    <p class="description">{{ q.description }}</p>
+
+    <ul class="meta">
+      <li>
+        <svg class="qm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
+        {{ q.questions.length }} questions
+      </li>
+      <li>
+        <svg class="qm-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        {{ q.tempsParQuestion }} s / question
+      </li>
+    </ul>
+
+    <a class="qm-btn qm-btn--primaire" [routerLink]="['/passage-quiz', q.id]">
+      <svg class="qm-ico qm-ico--plein" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg>
+      Commencer
+    </a>
+  </article>
+}
