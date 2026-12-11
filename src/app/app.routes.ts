@@ -3,7 +3,7 @@ import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
-<<<<<<< HEAD
+
   path: 'passage-quiz/:id',
   loadComponent: () =>
     import('./features/passage-quiz/passage-quiz')
@@ -16,7 +16,7 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/creer-quiz/creer-quiz').then((m) => m.CreerQuiz),
   },
-=======
+
     path: '',
     loadComponent: () =>
       import('./features/accueil/accueil').then((m) => m.Accueil),
@@ -31,5 +31,5 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/resultats/resultats').then((m) => m.Resultats),
   },
->>>>>>> part_hajar
+
 ];
