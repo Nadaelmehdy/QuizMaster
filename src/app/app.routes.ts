@@ -2,10 +2,13 @@ import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
-    path: 'resultats',
-    loadComponent: () =>
-      import('./features/resultats/resultats').then((m) => m.Resultats),
+  path: 'passage-quiz/:id',
+  loadComponent: () =>
+    import('./features/passage-quiz/passage-quiz')
+      .then((m) => m.PassageQuiz),
   },
+  // les autres routes de l'équipe restent ici
+]; 
   {
     path: 'creer-quiz',
     loadComponent: () =>
