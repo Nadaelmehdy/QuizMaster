@@ -6,5 +6,9 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/resultats/resultats').then((m) => m.Resultats),
   },
-  // les autres routes de l'équipe restent ici
+  {
+    path: 'creer-quiz',
+    loadComponent: () =>
+      import('./features/creer-quiz/creer-quiz').then((m) => m.CreerQuiz),
+  },
 ];

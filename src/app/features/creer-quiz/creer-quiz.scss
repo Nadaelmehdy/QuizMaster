@@ -1,24 +1,78 @@
+$violet: #6d28d9;
+$violet-fonce: #5b21b6;
+$violet-clair: #ede9fe;
+$violet-tres-clair: #f5f3ff;
+$texte: #1e293b;
+$texte-doux: #64748b;
+$bordure: #cbd5e1;
+$bordure-claire: #e2e8f0;
+$vert: #15803d;
+$vert-clair: #f0fdf4;
+$rouge: #b91c1c;
+$rouge-clair: #fee2e2;
 
 .creation {
   max-width: 1000px;
   margin: 0 auto;
-  padding: 32px 20px;
+  padding: 32px 20px 60px;
 
   header {
-    margin-bottom: 30px;
+    margin-bottom: 28px;
 
     h1 {
-      color: #1e293b;
+      color: $texte;
       font-size: 30px;
-      margin-bottom: 8px;
+      margin: 0 0 8px;
     }
 
     p {
-      color: #64748b;
+      color: $texte-doux;
+      margin: 0;
     }
   }
 }
 
+/* ---------- Panneaux ---------- */
+.panel {
+  padding: 24px;
+  margin-bottom: 28px;
+  background: #fff;
+  border: 1px solid $bordure-claire;
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.panel-title {
+  margin: 0 0 20px;
+  color: $violet;
+  font-size: 19px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+
+  h2 {
+    margin: 0;
+    color: $texte;
+    font-size: 22px;
+  }
+
+  .counter {
+    padding: 4px 12px;
+    background: $violet-clair;
+    color: $violet;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+}
+
+/* ---------- Champs ---------- */
 .form-group {
   display: flex;
   flex-direction: column;
@@ -28,17 +82,7 @@
   label {
     font-weight: 600;
     color: #334155;
-  }
-
-  input,
-  textarea,
-  select {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    font-size: 15px;
-    box-sizing: border-box;
+    font-size: 14px;
   }
 
   textarea {
@@ -47,18 +91,67 @@
   }
 }
 
+input[type='text'],
+input[type='number'],
+textarea,
+select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid $bordure;
+  border-radius: 10px;
+  background: #fff;
+  color: $texte;
+  font-size: 15px;
+  font-family: inherit;
+  box-sizing: border-box;
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  &::placeholder {
+    color: #94a3b8;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: $violet;
+    box-shadow: 0 0 0 3px rgba($violet, 0.15);
+  }
+
+  &.ng-invalid.ng-touched,
+  &.ng-invalid.ng-dirty {
+    border-color: $rouge;
+    background: #fffafa;
+  }
+}
+
 .form-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
+
+  .form-group {
+    margin-bottom: 0;
+  }
 }
 
+.error {
+  color: $rouge;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+p.error {
+  margin: 0 0 16px;
+}
+
+/* ---------- Questions ---------- */
 .question-card {
-  padding: 22px;
+  padding: 24px;
   margin-bottom: 20px;
   background: #fff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid $bordure-claire;
+  border-inline-start: 5px solid $violet;
   border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 }
 
 .question-heading {
@@ -67,8 +160,9 @@
   justify-content: space-between;
   margin-bottom: 20px;
 
-  h2 {
-    color: #6d28d9;
+  h3 {
+    margin: 0;
+    color: $violet;
     font-size: 19px;
   }
 }
@@ -76,76 +170,202 @@
 .answers {
   display: grid;
   gap: 12px;
+  margin-bottom: 8px;
 }
 
 .answer-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
+  padding: 12px;
+  background: #f8fafc;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  transition: background 0.15s, border-color 0.15s;
 
-  > input {
-    flex: 1;
-    min-width: 0;
-    padding: 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
+  &.correct {
+    background: $vert-clair;
+    border-color: #86efac;
+
+    .answer-letter {
+      background: $vert;
+      color: #fff;
+    }
   }
+}
+
+.answer-letter {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 44px;
+  background: $violet-clair;
+  color: $violet;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.answer-field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .correct-choice {
   display: flex;
   align-items: center;
-  gap: 6px;
-  color: #15803d;
+  gap: 8px;
+  height: 44px;
+  padding: 0 12px;
+  background: #fff;
+  border: 1px solid $bordure;
+  border-radius: 10px;
+  color: $texte-doux;
   font-size: 13px;
+  font-weight: 600;
   white-space: nowrap;
+  cursor: pointer;
+
+  input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: $vert;
+    cursor: pointer;
+  }
+
+  &:has(input:checked) {
+    background: $vert;
+    border-color: $vert;
+    color: #fff;
+  }
 }
 
+/* ---------- Boutons ---------- */
 button {
   padding: 12px 18px;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
+  font-size: 15px;
   font-weight: 600;
+  font-family: inherit;
   cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  &:focus-visible {
+    outline: 3px solid rgba($violet, 0.35);
+    outline-offset: 2px;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 8px;
 }
 
 .add-btn {
-  background: #ede9fe;
-  color: #6d28d9;
-  margin-bottom: 20px;
+  background: $violet-clair;
+  color: $violet;
+  border: 2px dashed #c4b5fd;
+
+  &:hover {
+    background: #ddd6fe;
+  }
 }
 
 .submit-btn {
   display: block;
   width: 100%;
-  background: #6d28d9;
-  color: white;
+  padding: 14px 18px;
+  background: $violet;
+  color: #fff;
+  font-size: 16px;
+
+  &:hover {
+    background: $violet-fonce;
+  }
 }
 
 .delete-btn {
-  background: #fee2e2;
-  color: #b91c1c;
+  padding: 8px 14px;
+  background: $rouge-clair;
+  color: $rouge;
+  font-size: 14px;
+
+  &:hover {
+    background: #fecaca;
+  }
 }
 
+/* ---------- Messages ---------- */
 .message {
   margin-top: 16px;
-  padding: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  font-weight: 500;
   background: #f1f5f9;
-  border-radius: 8px;
   color: #334155;
+
+  &.message-success {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+  }
+
+  &.message-error {
+    background: $rouge-clair;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+  }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 800px) {
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
 }
 
 @media (max-width: 700px) {
-  .form-row {
-    grid-template-columns: 1fr;
+  .creation {
+    padding: 20px 14px 40px;
+
+    header h1 {
+      font-size: 24px;
+    }
+  }
+
+  .panel,
+  .question-card {
+    padding: 16px;
+  }
+
+  .question-heading h3 {
+    font-size: 17px;
   }
 
   .answer-row {
-    align-items: stretch;
-    flex-direction: column;
+    flex-wrap: wrap;
   }
 
-  .question-heading h2 {
-    font-size: 17px;
+  .answer-field {
+    flex-basis: calc(100% - 52px);
+  }
+
+  .correct-choice {
+    width: 100%;
+    justify-content: center;
+    box-sizing: border-box;
   }
 }
