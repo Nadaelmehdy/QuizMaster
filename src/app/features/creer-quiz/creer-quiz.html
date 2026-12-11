@@ -1,100 +1,150 @@
-
 <section class="creation">
   <header>
-    <h1>Créer un nouveau Quiz</h1>
-    <p>Remplissez les informations et ajoutez vos questions.</p>
+    <h1>{{ t('creerQuiz.titrePage') }}</h1>
+    <p>{{ t('creerQuiz.sousTitre') }}</p>
   </header>
 
-  <form [formGroup]="form" (ngSubmit)="ajouterQuiz()">
+  <form [formGroup]="form" (ngSubmit)="ajouterQuiz()" novalidate>
 
-    <div class="form-group">
-      <label>Titre du quiz</label>
-      <input type="text" formControlName="titre" placeholder="Ex: Culture générale">
-    </div>
+    <!-- Informations générales -->
+    <div class="panel">
+      <h2 class="panel-title">{{ t('creerQuiz.infosGenerales') }}</h2>
 
-    <div class="form-group">
-      <label>Description</label>
-      <textarea formControlName="description" placeholder="Description du quiz"></textarea>
-    </div>
-
-    <div class="form-row">
       <div class="form-group">
-        <label>Catégorie</label>
-        <input type="text" formControlName="categorie" placeholder="Ex: Informatique">
+        <label for="titre">{{ t('creerQuiz.titre') }}</label>
+        <input id="titre" type="text" formControlName="titre" [placeholder]="t('creerQuiz.titrePlaceholder')">
+        @if (estInvalide(form.controls.titre)) {
+          <small class="error">{{ t('creerQuiz.titreErreur') }}</small>
+        }
       </div>
 
       <div class="form-group">
-        <label>Difficulté</label>
-        <select formControlName="difficulte">
-          <option value="Facile">Facile</option>
-          <option value="Moyen">Moyen</option>
-          <option value="Difficile">Difficile</option>
-        </select>
+        <label for="description">{{ t('creerQuiz.description') }}</label>
+        <textarea id="description" formControlName="description" [placeholder]="t('creerQuiz.descriptionPlaceholder')"></textarea>
+        @if (estInvalide(form.controls.description)) {
+          <small class="error">{{ t('creerQuiz.descriptionErreur') }}</small>
+        }
       </div>
 
-      <div class="form-group">
-        <label>Temps par question (secondes)</label>
-        <input type="number" formControlName="tempsParQuestion" min="5">
-      </div>
-    </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="categorie">{{ t('creerQuiz.categorie') }}</label>
+          <input id="categorie" type="text" formControlName="categorie" [placeholder]="t('creerQuiz.categoriePlaceholder')">
+          @if (estInvalide(form.controls.categorie)) {
+            <small class="error">{{ t('creerQuiz.categorieErreur') }}</small>
+          }
+        </div>
 
-    <div formArrayName="questions">
-      @for (question of questions.controls; track $index; let i = $index) {
-        <div class="question-card" [formGroupName]="i">
+        <div class="form-group">
+          <label for="difficulte">{{ t('creerQuiz.difficulte') }}</label>
+          <select id="difficulte" formControlName="difficulte">
+            <option value="Facile">{{ t('creerQuiz.facile') }}</option>
+            <option value="Moyen">{{ t('creerQuiz.moyen') }}</option>
+            <option value="Difficile">{{ t('creerQuiz.difficile') }}</option>
+          </select>
+        </div>
 
-          <div class="question-heading">
-            <h2>Question {{ i + 1 }}</h2>
-
-            @if (questions.length > 5) {
-              <button type="button" class="delete-btn" (click)="supprimerQuestion(i)">
-                Supprimer
-              </button>
+        <div class="form-group">
+          <label for="temps">{{ t('creerQuiz.temps') }}</label>
+          <input id="temps" type="number" formControlName="tempsParQuestion" min="5" max="300">
+          @if (estInvalide(form.controls.tempsParQuestion)) {
+            @if (form.controls.tempsParQuestion.errors?.['required']) {
+              <small class="error">{{ t('creerQuiz.tempsRequis') }}</small>
+            } @else if (form.controls.tempsParQuestion.errors?.['min']) {
+              <small class="error">{{ t('creerQuiz.tempsMin') }}</small>
+            } @else if (form.controls.tempsParQuestion.errors?.['max']) {
+              <small class="error">{{ t('creerQuiz.tempsMax') }}</small>
             }
-          </div>
+          }
+        </div>
+      </div>
+    </div>
 
-          <div class="form-group">
-            <label>Énoncé de la question</label>
-            <input type="text" formControlName="enonce" placeholder="Écrivez votre question">
-          </div>
+    <!-- Questions -->
+    <div class="section-heading">
+      <h2>{{ t('creerQuiz.questions') }}</h2>
+      <span class="counter">
+        {{ questions.length }} {{ t('creerQuiz.questionsUnite') }} · {{ t('creerQuiz.minimum') }} {{ nbQuestionsMin }}
+      </span>
+    </div>
 
-          <div formArrayName="reponses" class="answers">
-            @for (reponse of question.get('reponses')?.value; track $index; let j = $index) {
-              <div class="answer-row">
+    @for (question of questions.controls; track question; let i = $index) {
+      <div class="question-card" [formGroup]="question">
+
+        <div class="question-heading">
+          <h3>{{ t('creerQuiz.question') }} {{ i + 1 }}</h3>
+
+          @if (questions.length > nbQuestionsMin) {
+            <button type="button" class="delete-btn" (click)="supprimerQuestion(i)">
+              {{ t('creerQuiz.supprimer') }}
+            </button>
+          }
+        </div>
+
+        <div class="form-group">
+          <label [for]="'enonce' + i">{{ t('creerQuiz.enonce') }}</label>
+          <input [id]="'enonce' + i" type="text" formControlName="enonce" [placeholder]="t('creerQuiz.enoncePlaceholder')">
+          @if (estInvalide(question.controls.enonce)) {
+            <small class="error">{{ t('creerQuiz.enonceErreur') }}</small>
+          }
+        </div>
+
+        <div class="answers">
+          @for (reponse of getReponses(question).controls; track reponse; let j = $index) {
+            <div class="answer-row"
+                 [class.correct]="question.controls.bonneReponse.value === j">
+              <span class="answer-letter">{{ lettres[j] }}</span>
+
+              <div class="answer-field">
                 <input
                   type="text"
-                  [formControlName]="j"
-                  [placeholder]="'Réponse ' + (j + 1)"
+                  [formControl]="reponse"
+                  [placeholder]="t('creerQuiz.reponse') + ' ' + lettres[j]"
+                  [attr.aria-label]="t('creerQuiz.reponse') + ' ' + lettres[j] + ' - ' + t('creerQuiz.question') + ' ' + (i + 1)"
                 />
-
-                <label class="correct-choice">
-                  <input
-                    type="radio"
-                    [name]="'bonneReponse' + i"
-                    [checked]="question.get('bonneReponse')?.value === j"
-                    (change)="question.get('bonneReponse')?.setValue(j)"
-                  />
-                  Bonne réponse
-                </label>
+                @if (estInvalide(reponse)) {
+                  <small class="error">{{ t('creerQuiz.reponseErreur') }}</small>
+                }
               </div>
-            }
-          </div>
 
+              <label class="correct-choice">
+                <input
+                  type="radio"
+                  [name]="'bonneReponse' + i"
+                  [checked]="question.controls.bonneReponse.value === j"
+                  (change)="choisirBonneReponse(question, j)"
+                />
+                <span>{{ t('creerQuiz.bonneReponse') }}</span>
+              </label>
+            </div>
+          }
         </div>
-      }
+
+        @if (estInvalide(question.controls.bonneReponse)) {
+          <small class="error">{{ t('creerQuiz.bonneReponseErreur') }}</small>
+        }
+      </div>
+    }
+
+    @if (questions.errors?.['minlength']) {
+      <p class="error">{{ t('creerQuiz.minQuestionsErreur') }}</p>
+    }
+
+    <div class="actions">
+      <button type="button" class="add-btn" (click)="ajouterQuestion()">
+        {{ t('creerQuiz.ajouterQuestion') }}
+      </button>
+
+      <button type="submit" class="submit-btn">
+        {{ t('creerQuiz.creerQuiz') }}
+      </button>
     </div>
 
-    <button type="button" class="add-btn" (click)="ajouterQuestion()">
-      + Ajouter une question
-    </button>
-
-    <button type="submit" class="submit-btn">
-      Créer le Quiz
-    </button>
-
-    @if (message) {
-      <p class="message">{{ message }}</p>
+    @if (messageCle) {
+      <p class="message" [class.message-success]="messageType === 'succes'" [class.message-error]="messageType === 'erreur'" role="status">
+        {{ t(messageCle) }}
+      </p>
     }
 
   </form>
 </section>
-
