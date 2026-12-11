@@ -1,55 +1,152 @@
-
 <section class="historique">
+  <!-- Décors d'arrière-plan -->
+  <div class="deco deco--1" aria-hidden="true"></div>
+  <div class="deco deco--2" aria-hidden="true"></div>
+  <div class="deco deco--3" aria-hidden="true"></div>
+  <div class="deco-points" aria-hidden="true"></div>
 
-  <header class="historique-header">
-    <div>
-      <h1>Historique des parties</h1>
-      <p>Retrouvez vos 10 dernières parties jouées.</p>
-    </div>
+  <div class="historique__conteneur">
+    <!-- En-tête -->
+    <header class="entete">
+      <div class="entete__textes">
+        <span class="entete__badge">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />
+          </svg>
+          Mes performances
+        </span>
+        <h1 class="entete__titre">Historique des parties</h1>
+        <p class="entete__sous-titre">
+          Retrouvez et consultez vos dernières performances.
+        </p>
+      </div>
 
-    @if (historique().length > 0) {
-      <button
-        type="button"
-        class="delete-btn"
-        (click)="supprimerHistorique()"
-      >
-        Supprimer l'historique
-      </button>
-    }
-  </header>
+      <div class="entete__actions">
+        <button type="button" class="btn btn--secondaire" (click)="actualiser()">
+          <svg class="btn__icone" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" />
+          </svg>
+          Actualiser
+        </button>
+        <button type="button" class="btn btn--principal" (click)="jouerUnQuiz()">
+          <svg class="btn__icone" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          Jouer un quiz
+        </button>
+      </div>
+    </header>
 
-  @if (historique().length > 0) {
+    <!-- Carte centrale -->
+    <div class="carte">
+      @if (donneesInvalides()) {
+        <div class="etat" role="alert">
+          <div class="etat__visuel">
+            <div class="etat__icone etat__icone--alerte">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 9v4M12 17h.01M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+              </svg>
+            </div>
+          </div>
+          <h2 class="etat__titre">Impossible de lire l'historique</h2>
+          <p class="etat__texte">
+            Les données enregistrées sont invalides ou endommagées.
+            Essayez d'actualiser, ou jouez un nouveau quiz pour repartir sur de bonnes bases.
+          </p>
+          <div class="etat__actions">
+            <button type="button" class="btn btn--principal" (click)="actualiser()">Actualiser</button>
+            <button type="button" class="btn btn--secondaire" (click)="retourCatalogue()">Retour au catalogue</button>
+          </div>
+        </div>
+      } @else if (nombreParties() === 0) {
+        <div class="etat">
+          <div class="etat__visuel">
+            <div class="etat__icone">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2" />
+              </svg>
+            </div>
 
-    <div class="historique-list">
-
-      @for (resultat of historique(); track resultat.id) {
-
-        <article class="historique-card">
-
-          <div class="result-info">
-            <h2>{{ resultat.quizTitre }}</h2>
-            <p>{{ resultat.date | date:'dd/MM/yyyy à HH:mm' }}</p>
+            <!-- Petites icônes décoratives flottantes -->
+            <span class="puce puce--etoile" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />
+              </svg>
+            </span>
+            <span class="puce puce--check" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M5 12l4 4 10-10" />
+              </svg>
+            </span>
+            <span class="puce puce--eclair" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M13 2L4 14h7l-1 8 9-12h-7z" />
+              </svg>
+            </span>
           </div>
 
-          <div class="result-score">
-            <strong>{{ resultat.score }} / {{ resultat.totalQuestions }}</strong>
-            <span>{{ resultat.pourcentage }}%</span>
+          <h2 class="etat__titre">Aucune partie jouée pour le moment</h2>
+          <p class="etat__texte">
+            Vos performances apparaîtront ici après avoir terminé votre premier quiz.
+          </p>
+          <div class="etat__actions">
+            <button type="button" class="btn btn--principal" (click)="jouerUnQuiz()">Découvrir les quiz</button>
+            <button type="button" class="btn btn--secondaire" (click)="retourCatalogue()">Retour au catalogue</button>
           </div>
+        </div>
+      } @else {
+        <!-- Statistiques -->
+        <div class="stats">
+          <div class="stat">
+            <span class="stat__valeur">{{ nombreParties() }}</span>
+            <span class="stat__label">Parties affichées</span>
+          </div>
+          <div class="stat">
+            <span class="stat__valeur">{{ moyenne() }}%</span>
+            <span class="stat__label">Moyenne</span>
+          </div>
+          <div class="stat">
+            <span class="stat__valeur">{{ meilleurPourcentage() }}%</span>
+            <span class="stat__label">Meilleur résultat</span>
+          </div>
+        </div>
 
-        </article>
+        <!-- Liste des parties -->
+        <ul class="liste">
+          @for (r of resultats(); track suivi($index, r)) {
+            <li class="partie">
+              <div class="partie__pastille partie__pastille--{{ niveau(r.pourcentage) }}">
+                {{ r.pourcentage }}%
+              </div>
 
+              <div class="partie__infos">
+                <h3 class="partie__titre">{{ r.quizTitre }}</h3>
+                <p class="partie__date">{{ formaterDate(r.date) }}</p>
+                <div class="partie__barre" aria-hidden="true">
+                  <span
+                    class="partie__barre-remplie partie__barre-remplie--{{ niveau(r.pourcentage) }}"
+                    [style.width.%]="r.pourcentage"
+                  ></span>
+                </div>
+              </div>
+
+              <div class="partie__details">
+                <span class="badge badge--ok" title="Réponses correctes">
+                  ✔ {{ r.reponsesCorrectes }}
+                </span>
+                <span class="badge badge--ko" title="Réponses incorrectes">
+                  ✘ {{ r.reponsesIncorrectes }}
+                </span>
+              </div>
+
+              <div class="partie__score">
+                <span class="partie__score-valeur">{{ r.score }}<small>/{{ r.totalQuestions }}</small></span>
+                <span class="partie__score-label">Score</span>
+              </div>
+            </li>
+          }
+        </ul>
       }
-
     </div>
-
-  } @else {
-
-    <div class="empty-history">
-      <span>📋</span>
-      <h2>Aucune partie jouée</h2>
-      <p>Vos résultats apparaîtront ici après avoir terminé un quiz.</p>
-    </div>
-
-  }
-
+  </div>
 </section>
