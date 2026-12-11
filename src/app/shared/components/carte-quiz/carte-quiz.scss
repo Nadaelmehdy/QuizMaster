@@ -1,0 +1,38 @@
+:host { display: block; }
+
+.carte {
+  height: 100%; box-sizing: border-box;
+  display: flex; flex-direction: column;
+  padding: 24px;
+  background: #fff; border: 1px solid var(--qm-bordure); border-radius: 20px;
+  box-shadow: var(--qm-ombre);
+  transition: transform 0.2s, box-shadow 0.2s;
+  &:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(84, 62, 170, 0.14); }
+}
+.haut { display: flex; justify-content: space-between; align-items: center; }
+.monogramme {
+  display: grid; place-items: center; width: 48px; height: 48px;
+  border-radius: 14px; background: var(--qm-violet-clair); color: var(--qm-violet);
+  font-size: 1.3rem; font-weight: 800;
+}
+.niveau {
+  padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+  &[data-niveau='facile'] { background: var(--qm-vert-pale); color: #167a52; }
+  &[data-niveau='moyen'] { background: var(--qm-ambre-pale); color: var(--qm-ambre); }
+  &[data-niveau='difficile'] { background: var(--qm-rouge-pale); color: #c4343a; }
+}
+.categorie { margin: 18px 0 0; color: var(--qm-violet); font-size: 0.82rem; font-weight: 700; }
+h3 { margin: 4px 0 8px; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.01em; }
+.description { margin: 0; color: var(--qm-doux); font-size: 0.95rem; line-height: 1.6; }
+.meta {
+  display: flex; flex-wrap: wrap; gap: 8px 18px;
+  margin: 18px 0 22px; padding: 0; list-style: none;
+  color: #4b4672; font-size: 0.85rem; font-weight: 600;
+  li { display: inline-flex; align-items: center; gap: 6px; }
+  .qm-ico { width: 16px; height: 16px; color: var(--qm-violet); }
+}
+.qm-btn { margin-top: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .carte { transition: none; &:hover { transform: none; } }
+}

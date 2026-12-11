@@ -1,1 +1,72 @@
-/* You can add global styles to this file, and also import other style files */
+/* You can add global styles to this file, and also import other style files *//* QuizMaster : design system partagé (violet / marine / lavande) */
+:root {
+  --qm-violet: #6c4de0;
+  --qm-violet-fonce: #5638c4;
+  --qm-violet-clair: #ece7fc;
+  --qm-marine: #2b2660;
+  --qm-texte: #1f1b3d;
+  --qm-doux: #7b7898;
+  --qm-bordure: #e9e5f7;
+  --qm-fond: #f7f5fd;
+  --qm-vert: #1fa971;
+  --qm-vert-pale: #e6f7f0;
+  --qm-rouge: #e5484d;
+  --qm-rouge-pale: #fdecec;
+  --qm-ambre: #b7791f;
+  --qm-ambre-pale: #fff4dc;
+  --qm-ombre: 0 8px 30px rgba(84, 62, 170, 0.08);
+  --qm-police: 'Plus Jakarta Sans', 'Poppins', 'Segoe UI', system-ui, sans-serif;
+}
+
+html, body { margin: 0; min-height: 100%; }
+body { font-family: var(--qm-police); color: var(--qm-texte); background: var(--qm-fond); }
+
+.qm-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 48px 24px 72px;
+  background:
+    radial-gradient(60rem 28rem at 8% -10%, #f6e9f7 0%, transparent 60%),
+    radial-gradient(52rem 26rem at 100% 0%, #e8e3fb 0%, transparent 60%),
+    var(--qm-fond);
+}
+.qm-conteneur { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+.qm-entete { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 20px; }
+
+.qm-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 14px; border-radius: 999px;
+  background: var(--qm-violet-clair); color: var(--qm-violet-fonce);
+  font-size: 0.8rem; font-weight: 700;
+  .qm-ico { width: 14px; height: 14px; }
+}
+.qm-titre {
+  margin: 12px 0 8px; color: var(--qm-texte);
+  font-size: clamp(2rem, 4.6vw, 3rem); font-weight: 800; letter-spacing: -0.025em; line-height: 1.08;
+}
+.qm-accent { color: var(--qm-violet); }
+.qm-sous-titre { margin: 0; color: var(--qm-doux); font-size: 1.05rem; font-weight: 500; }
+
+.qm-ico {
+  width: 18px; height: 18px; flex-shrink: 0;
+  fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+}
+.qm-ico--plein { fill: currentColor; stroke: none; }
+
+.qm-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 14px 26px; border-radius: 999px; border: 1.5px solid transparent;
+  font: 700 0.95rem var(--qm-police); text-decoration: none; cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  &:hover { transform: translateY(-1px); }
+  &:focus-visible { outline: 3px solid var(--qm-violet); outline-offset: 3px; }
+}
+.qm-btn--primaire {
+  color: #fff; background: linear-gradient(135deg, #6c4de0, #5638c4);
+  box-shadow: 0 10px 24px rgba(108, 77, 224, 0.35);
+}
+.qm-btn--secondaire { color: var(--qm-violet-fonce); background: #fff; border-color: var(--qm-bordure); }
+
+@media (prefers-reduced-motion: reduce) {
+  .qm-btn { transition: none; &:hover { transform: none; } }
+}
