@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 interface Resultat {
@@ -28,7 +28,7 @@ const CIRCONFERENCE = 326.73;
   styleUrl: './resultats.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Resultats {
+export class Resultats implements OnInit {
   readonly resultat = signal<Resultat | null>(null);
 
   readonly circonference = CIRCONFERENCE;
@@ -91,8 +91,20 @@ export class Resultats {
     return `${jour} à ${heure}`;
   });
 
-  constructor(private readonly router: Router) {
-    this.charger();
+  constructor(private readonly router: Router) {}
+
+  ngOnInit(): void {
+    // 1) Quiz qui vient d'être terminé : l'état envoyé par passage-quiz
+    const etat: unknown = typeof history !== 'undefined' ? history.state : null;
+    const nouvelle = this.depuisEtat(etat);
+
+    if (nouvelle) {
+      this.resultat.set(this.enregistrer(nouvelle));
+      return;
+    }
+
+    // 2) Sinon (page rechargée ou ouverte directement) : la dernière partie enregistrée
+    this.resultat.set(this.derniereEnregistree());
   }
 
   decouvrirLesQuiz(): void {
@@ -103,30 +115,83 @@ export class Resultats {
     this.router.navigate([ROUTE_HISTORIQUE]);
   }
 
-  private charger(): void {
+  /** Construit un Resultat à partir de l'état envoyé par passage-quiz. */
+  private depuisEtat(etat: unknown): Resultat | null {
+    if (typeof etat !== 'object' || etat === null) return null;
+    const e = etat as Record<string, unknown>;
+
+    // Page rechargée : la partie a déjà été enregistrée, on ne la recrée pas
+    if (typeof e['resultatId'] === 'number') return null;
+
+    const quiz = e['quiz'];
+    if (typeof quiz !== 'object' || quiz === null) return null;
+    const q = quiz as Record<string, unknown>;
+
+    if (
+      typeof q['id'] !== 'number' ||
+      typeof q['titre'] !== 'string' ||
+      typeof e['score'] !== 'number' ||
+      typeof e['totalQuestions'] !== 'number' ||
+      e['totalQuestions'] <= 0
+    ) {
+      return null;
+    }
+
+    const score = e['score'];
+    const total = e['totalQuestions'];
+
+    return {
+      id: Date.now(),
+      quizId: q['id'],
+      quizTitre: q['titre'],
+      score,
+      totalQuestions: total,
+      pourcentage: Math.round((score / total) * 100),
+      date: new Date().toISOString(),
+      reponsesCorrectes: score,
+      // Inclut les questions dont le temps est écoulé
+      reponsesIncorrectes: total - score,
+    };
+  }
+
+  /** Ajoute la partie à l'historique existant sans rien effacer. */
+  private enregistrer(nouvelle: Resultat): Resultat {
+    try {
+      const liste = this.lireHistorique();
+      liste.push(nouvelle);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(liste));
+
+      // Mémorise l'identifiant : un rechargement (F5) n'enregistrera pas la partie deux fois
+      history.replaceState({ ...history.state, resultatId: nouvelle.id }, '');
+    } catch {
+      // Stockage indisponible : on affiche quand même le résultat
+    }
+    return nouvelle;
+  }
+
+  private derniereEnregistree(): Resultat | null {
+    const valides = this.lireHistorique();
+
+    // La partie la plus récente. Le localStorage n'est jamais modifié ici.
+    const derniere = [...valides].sort(
+      (a, b) => this.horodatage(b) - this.horodatage(a) || b.id - a.id,
+    )[0];
+
+    return derniere ?? null;
+  }
+
+  /** Lit l'historique et ne garde que les entrées conformes au modèle Resultat. */
+  private lireHistorique(): Resultat[] {
     try {
       const brut = localStorage.getItem(STORAGE_KEY);
-      if (!brut) {
-        this.resultat.set(null);
-        return;
-      }
+      if (!brut) return [];
 
       const donnees: unknown = JSON.parse(brut);
-      if (!Array.isArray(donnees)) {
-        this.resultat.set(null);
-        return;
-      }
+      if (!Array.isArray(donnees)) return [];
 
-      const valides = donnees.filter((e) => this.estValide(e)) as Resultat[];
-
-      // La partie la plus récente. Le localStorage n'est jamais modifié.
-      const derniere = [...valides].sort(
-        (a, b) => this.horodatage(b) - this.horodatage(a) || b.id - a.id,
-      )[0];
-
-      this.resultat.set(derniere ?? null);
+      return donnees.filter((e) => this.estValide(e)) as Resultat[];
     } catch {
-      this.resultat.set(null);
+      return [];
     }
   }
 
