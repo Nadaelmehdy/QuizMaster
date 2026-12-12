@@ -1,6 +1,17 @@
+
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
+  {
+    path: '',
+    loadComponent: () =>
+      import('./features/accueil/accueil').then((m) => m.Accueil),
+  },
+  {
+    path: 'catalogue',
+    loadComponent: () =>
+      import('./features/catalogue/catalogue').then((m) => m.Catalogue),
+  },
   {
     path: 'passage-quiz/:id',
     loadComponent: () =>
