@@ -1,0 +1,88 @@
+
+<nav class="navbar">
+  <div class="navbar__container">
+
+    <!-- Logo -->
+    <a routerLink="/" class="navbar__logo" (click)="fermerMenu()">
+      <span class="logo__icon">Q</span>
+      <span>Quiz<span class="logo__accent">Master</span></span>
+    </a>
+
+    <!-- Navigation centrée -->
+    <div class="navbar__links" [class.active]="menuOuvert()">
+
+      <a routerLink="/"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }"
+         (click)="fermerMenu()">
+        Accueil
+      </a>
+
+      <a routerLink="/catalogue"
+         routerLinkActive="active"
+         (click)="fermerMenu()">
+        Catalogue
+      </a>
+      
+      <a routerLink="/creer-quiz"
+         routerLinkActive="active"
+         (click)="fermerMenu()">
+        Créer un quiz
+      </a>
+
+      <a routerLink="/historique"
+         routerLinkActive="active"
+         (click)="fermerMenu()">
+        Historique
+      </a>
+
+    </div>
+
+    <!-- Sélecteur de langues -->
+    <div class="navbar__right">
+
+      <div class="language-selector">
+        <button
+          type="button"
+          [class.selected]="langueActive() === 'FR'"
+          [attr.aria-pressed]="langueActive() === 'FR'"
+          (click)="choisirLangue('FR')">
+          FR
+        </button>
+
+        <button
+          type="button"
+          [class.selected]="langueActive() === 'AR'"
+          [attr.aria-pressed]="langueActive() === 'AR'"
+          (click)="choisirLangue('AR')">
+          AR
+        </button>
+
+        <button
+          type="button"
+          [class.selected]="langueActive() === 'EN'"
+          [attr.aria-pressed]="langueActive() === 'EN'"
+          (click)="choisirLangue('EN')">
+          EN
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Mobile menu -->
+    <button
+      class="navbar__toggle"
+      type="button"
+      (click)="toggleMenu()"
+      [attr.aria-expanded]="menuOuvert()"
+      aria-label="Ouvrir le menu">
+
+      <span></span>
+      <span></span>
+      <span></span>
+
+    </button>
+
+  </div>
+</nav>
+
