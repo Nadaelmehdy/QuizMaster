@@ -1,0 +1,758 @@
+﻿
+===== C:\Users\T14s\QuizMaster\src\app\core\services\i18n.spec.ts =====
+import { TestBed } from '@angular/core/testing';
+import { I18n } from './i18n';
+
+describe('I18n', () => {
+  let service: I18n;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(I18n);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+});
+
+===== C:\Users\T14s\QuizMaster\src\app\core\services\i18n.ts =====
+
+import { Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+
+export type Langue = 'fr' | 'ar' | 'en';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class I18n {
+
+  langue = signal<Langue>('fr');
+  traductions = signal<any>({});
+
+  constructor(private http: HttpClient) {
+    this.chargerLangue('fr');
+  }
+
+  chargerLangue(langue: Langue): void {
+    this.http.get<any>(`assets/i18n/${langue}.json`).subscribe({
+      next: (data) => {
+        this.traductions.set(data);
+        this.langue.set(langue);
+
+        document.documentElement.dir = langue === 'ar' ? 'rtl' : 'ltr';
+        document.documentElement.lang = langue;
+      },
+      error: (erreur) => {
+        console.error('Erreur de traduction :', erreur);
+      }
+    });
+  }
+
+  changerLangue(langue: Langue): void {
+    this.chargerLangue(langue);
+  }
+
+  traduire(cle: string): string {
+    return cle.split('.').reduce(
+      (objet: any, partie: string) => objet?.[partie],
+      this.traductions()
+    ) ?? cle;
+  }
+}
+
+===== C:\Users\T14s\QuizMaster\src\app\core\services\quiz.spec.ts =====
+import { TestBed } from '@angular/core/testing';
+import { Quiz } from './quiz';
+
+describe('Quiz', () => {
+  let service: Quiz;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(Quiz);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+});
+
+===== C:\Users\T14s\QuizMaster\src\app\core\services\quiz.ts =====
+import { Injectable, signal, computed } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import type { Quiz } from '../../shared/models/quiz.model';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class QuizService {
+
+  private quizzesSignal = signal<Quiz[]>([]);
+
+  quizzes = this.quizzesSignal.asReadonly();
+
+  nombreQuiz = computed(() => this.quizzes().length);
+
+  constructor(private http: HttpClient) {
+    this.chargerQuizzes();
+  }
+
+  chargerQuizzes(): void {
+    const quizzesSauvegardes = localStorage.getItem('quizmaster_quizzes');
+
+    if (quizzesSauvegardes) {
+      this.quizzesSignal.set(JSON.parse(quizzesSauvegardes));
+    } else {
+      this.http.get<Quiz[]>('assets/quiz.json').subscribe({
+        next: (quizzes) => {
+          this.quizzesSignal.set(quizzes);
+        },
+        error: (erreur) => {
+          console.error('Erreur lors du chargement des quiz :', erreur);
+        }
+      });
+    }
+  }
+
+  ajouterQuiz(quiz: Quiz): void {
+    this.quizzesSignal.update(liste => [...liste, quiz]);
+    this.sauvegarderQuizzes();
+  }
+
+  sauvegarderQuizzes(): void {
+    localStorage.setItem(
+      'quizmaster_quizzes',
+      JSON.stringify(this.quizzes())
+    );
+  }
+
+}
+
+===== C:\Users\T14s\QuizMaster\src\app\core\services\timer.spec.ts =====
+import { TestBed } from '@angular/core/testing';
+import { Timer } from './timer';
+
+describe('Timer', () => {
+  let service: Timer;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(Timer);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+});
+
+===== C:\Users\T14s\QuizMaster\src\app\core\services\timer.ts =====
+
+import { Injectable, signal, effect } from '@angular/core';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class Timer {
+
+  tempsRestant = signal(0);
+  enMarche = signal(false);
+
+  constructor() {
+    effect((onCleanup) => {
+      if (!this.enMarche()) {
+        return;
+      }
+
+      const interval = setInterval(() => {
+        if (this.tempsRestant() > 1) {
+          this.tempsRestant.update(temps => temps - 1);
+        } else {
+          this.tempsRestant.set(0);
+          this.enMarche.set(false);
+        }
+      }, 1000);
+
+      onCleanup(() => clearInterval(interval));
+    });
+  }
+
+  demarrer(duree: number): void {
+    this.tempsRestant.set(duree);
+    this.enMarche.set(true);
+  }
+
+  mettreEnPause(): void {
+    this.enMarche.set(false);
+  }
+
+  reprendre(): void {
+    if (this.tempsRestant() > 0) {
+      this.enMarche.set(true);
+    }
+  }
+
+  reinitialiser(duree: number): void {
+    this.enMarche.set(false);
+    this.tempsRestant.set(duree);
+  }
+
+  arreter(): void {
+    this.enMarche.set(false);
+    this.tempsRestant.set(0);
+  }
+}
+
+===== C:\Users\T14s\QuizMaster\src\app\shared\components\barre-progression\barre-progression.html =====
+<p>barre-progression works!</p>
+
+===== C:\Users\T14s\QuizMaster\src\app\shared\components\barre-progression\barre-progression.scss =====
+
+===== C:\Users\T14s\QuizMaster\src\app\shared\components\barre-progression\barre-progression.spec.ts =====
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { BarreProgression } from './barre-progression';
+
+describe('BarreProgression', () => {
+  let component: BarreProgression;
+  let fixture: ComponentFixture<BarreProgression>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [BarreProgression],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(BarreProgression);
+    component = fixture.componentInstance;
+    await fixture.whenStable();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+
+===== C:\Users\T14s\QuizMaster\src\app\shared\components\barre-progression\barre-progression.ts =====
+import { Component } from '@angular/core';
+
+@Component({
+  imports: [],
+  selector: 'app-barre-progression',
+  styleUrl: './barre-progression.scss',
+  templateUrl: './barre-progression.html',
+})
+export class BarreProgression {}
+
+===== C:\Users\T14s\QuizMaster\src\app\shared\components\carte-quiz\carte-quiz.html =====
+<p>carte-quiz works!</p>
+
+===== C:\Users\T14s\QuizMaster\src\app\shared\components\carte-quiz\carte-quiz.scss =====
+
+===== C:\Users\T14s\QuizMaster\src\app\shared\components\carte-quiz\carte-quiz.spec.ts =====
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CarteQuiz } from './carte-quiz';
+
+describe('CarteQuiz', () => {
+  let component: CarteQuiz;
+  let fixture: ComponentFixture<CarteQuiz>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [CarteQuiz],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(CarteQuiz);
+    component = fixture.componentInstance;
+    await fixture.whenStable();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+
+===== C:\Users\T14s\QuizMaster\src\app\shared\components\carte-quiz\carte-quiz.ts =====
+import { Component } from '@angular/core';
+
+@Component({
+  imports: [],
+  selector: 'app-carte-quiz',
+  styleUrl: './carte-quiz.scss',
+  templateUrl: './carte-quiz.html',
+})
+export class CarteQuiz {}
+
+===== C:\Users\T14s\QuizMaster\src\app\shared\components\langue-selector\langue-selector.html =====
+<p>langue-selector works!</p>
+
+===== C:\Users\T14s\QuizMaster\src\app\shared\components\langue-selector\langue-selector.scss =====
+
+===== C:\Users\T14s\QuizMaster\src\app\shared\components\langue-selector\langue-selector.spec.ts =====
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { LangueSelector } from './langue-selector';
+
+describe('LangueSelector', () => {
+  let component: LangueSelector;
+  let fixture: ComponentFixture<LangueSelector>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [LangueSelector],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(LangueSelector);
+    component = fixture.componentInstance;
+    await fixture.whenStable();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+
+===== C:\Users\T14s\QuizMaster\src\app\shared\components\langue-selector\langue-selector.ts =====
+import { Component } from '@angular/core';
+
+@Component({
+  imports: [],
+  selector: 'app-langue-selector',
+  styleUrl: './langue-selector.scss',
+  templateUrl: './langue-selector.html',
+})
+export class LangueSelector {}
+
+===== C:\Users\T14s\QuizMaster\src\app\shared\models\classement.model.ts =====
+export interface EntreeClassement {
+  id: number;
+  quizId: number;
+  pseudo: string;
+  score: number;
+  date: string;
+}
+
+===== C:\Users\T14s\QuizMaster\src\app\shared\models\question.model.ts =====
+import { Reponse } from './reponse.model';
+
+export interface Question {
+  id: number;
+  enonce: string;
+  reponses: Reponse[];
+  explication?: string;
+}
+
+===== C:\Users\T14s\QuizMaster\src\app\shared\models\quiz.model.ts =====
+import { Question } from './question.model';
+
+export interface Quiz {
+  id: number;
+  titre: string;
+  description: string;
+  categorie: string;
+  difficulte: 'Facile' | 'Moyen' | 'Difficile';
+  tempsParQuestion: number;
+  questions: Question[];
+}
+
+===== C:\Users\T14s\QuizMaster\src\app\shared\models\reponse.model.ts =====
+export interface Reponse {
+  id: number;
+  texte: string;
+  estCorrecte: boolean;
+}
+
+===== C:\Users\T14s\QuizMaster\src\app\shared\models\resultat.model.ts =====
+export interface Resultat {
+  id: number;
+  quizId: number;
+  quizTitre: string;
+  score: number;
+  totalQuestions: number;
+  pourcentage: number;
+  date: string;
+  reponsesCorrectes: number;
+  reponsesIncorrectes: number;
+} 
+
+===== C:\Users\T14s\QuizMaster\src\app\features\passage-quiz\passage-quiz.html =====
+
+<section class="passage">
+
+  @if (quiz(); as q) {
+
+    <header class="quiz-header">
+      <h1>{{ q.titre }}</h1>
+
+      <div class="quiz-info">
+        <span>Question {{ indexQuestion() + 1 }} / {{ nombreQuestions() }}</span>
+        <span>Score : {{ score() }}</span>
+        <span>Temps restant : {{ timer.tempsRestant() }} s</span>
+      </div>
+    </header>
+
+    <div class="progress-container">
+      <div
+        class="progress-bar"
+        [style.width.%]="progression()">
+      </div>
+    </div>
+
+    @if (questionActuelle(); as question) {
+
+      <article class="question-card">
+
+        <h2>{{ question.enonce }}</h2>
+
+        <div class="answers">
+          @for (reponse of question.reponses; track reponse.id; let i = $index) {
+
+            <button
+              type="button"
+              class="answer-btn"
+              [class.selected]="reponseSelectionnee() === i"
+              [class.correct]="correctionVisible() && reponse.estCorrecte"
+              [class.incorrect]="correctionVisible() && reponseSelectionnee() === i && !reponse.estCorrecte"
+              [disabled]="correctionVisible()"
+              (click)="choisirReponse(i)">
+              {{ reponse.texte }}
+            </button>
+
+          }
+        </div>
+
+        @if (correctionVisible()) {
+
+          <div class="correction">
+
+            @if (reponseSelectionnee() === null) {
+              <p class="error">Temps écoulé !</p>
+            } @else if (question.reponses[reponseSelectionnee()!].estCorrecte) {
+              <p class="success">Bonne réponse !</p>
+            } @else {
+              <p class="error">Mauvaise réponse !</p>
+            }
+
+            @if (question.explication) {
+              <p>{{ question.explication }}</p>
+            }
+
+            <button type="button" (click)="questionSuivante()">
+              {{ indexQuestion() === nombreQuestions() - 1
+                ? 'Terminer le quiz'
+                : 'Question suivante' }}
+            </button>
+
+          </div>
+
+        }
+
+      </article>
+
+    }
+
+  }
+
+</section>
+
+===== C:\Users\T14s\QuizMaster\src\app\features\passage-quiz\passage-quiz.scss =====
+
+.passage {
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 35px 20px;
+}
+
+.quiz-header {
+  margin-bottom: 25px;
+
+  h1 {
+    color: #1e293b;
+    font-size: 28px;
+    margin-bottom: 18px;
+  }
+}
+
+.quiz-info {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.progress-container {
+  height: 10px;
+  background: #e2e8f0;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 30px;
+}
+
+.progress-bar {
+  height: 100%;
+  background: #7c3aed;
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+.question-card {
+  padding: 30px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.04);
+
+  h2 {
+    color: #1e293b;
+    font-size: 22px;
+    line-height: 1.6;
+    margin-bottom: 25px;
+  }
+}
+
+.answers {
+  display: grid;
+  gap: 14px;
+}
+
+.answer-btn {
+  width: 100%;
+  padding: 16px;
+  text-align: left;
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+  border-radius: 10px;
+  color: #334155;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.2s;
+
+  &:hover:not(:disabled) {
+    border-color: #8b5cf6;
+    background: #f5f3ff;
+  }
+
+  &.selected {
+    border-color: #7c3aed;
+  }
+
+  &.correct {
+    border-color: #16a34a;
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  &.incorrect {
+    border-color: #dc2626;
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.correction {
+  margin-top: 25px;
+  padding: 18px;
+  background: #f8fafc;
+  border-radius: 10px;
+
+  p {
+    margin-bottom: 12px;
+    color: #475569;
+  }
+
+  .success {
+    color: #15803d;
+    font-weight: 700;
+  }
+
+  .error {
+    color: #dc2626;
+    font-weight: 700;
+  }
+
+  button {
+    margin-top: 10px;
+    padding: 12px 20px;
+    background: #6d28d9;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+
+@media (max-width: 600px) {
+  .question-card {
+    padding: 20px;
+  }
+
+  .question-card h2 {
+    font-size: 19px;
+  }
+
+  .quiz-info {
+    flex-direction: column;
+  }
+}
+
+===== C:\Users\T14s\QuizMaster\src\app\features\passage-quiz\passage-quiz.spec.ts =====
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { PassageQuiz } from './passage-quiz';
+
+describe('PassageQuiz', () => {
+  let component: PassageQuiz;
+  let fixture: ComponentFixture<PassageQuiz>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [PassageQuiz],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(PassageQuiz);
+    component = fixture.componentInstance;
+    await fixture.whenStable();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+
+===== C:\Users\T14s\QuizMaster\src\app\features\passage-quiz\passage-quiz.ts =====
+
+import { Component, inject, signal, computed } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
+
+import { QuizService } from '../../core/services/quiz';
+import { Timer } from '../../core/services/timer';
+import type { Quiz } from '../../shared/models/quiz.model';
+
+@Component({
+  selector: 'app-passage-quiz',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './passage-quiz.html',
+  styleUrl: './passage-quiz.scss'
+})
+export class PassageQuiz {
+
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private quizService = inject(QuizService);
+  timer = inject(Timer);
+
+  quiz = signal<Quiz | null>(null);
+
+  indexQuestion = signal(0);
+  reponseSelectionnee = signal<number | null>(null);
+  score = signal(0);
+  correctionVisible = signal(false);
+
+  questionActuelle = computed(() => {
+    return this.quiz()?.questions[this.indexQuestion()] ?? null;
+  });
+
+  nombreQuestions = computed(() => {
+    return this.quiz()?.questions.length ?? 0;
+  });
+
+  progression = computed(() => {
+    if (this.nombreQuestions() === 0) return 0;
+
+    return ((this.indexQuestion() + 1) / this.nombreQuestions()) * 100;
+  });
+
+  constructor() {
+    const id = Number(this.route.snapshot.paramMap.get('id'));
+
+    const quizTrouve = this.quizService.quizzes().find(q => q.id === id);
+
+    if (!quizTrouve) {
+      this.router.navigate(['/catalogue']);
+      return;
+    }
+
+    this.quiz.set(quizTrouve);
+    this.timer.demarrer(quizTrouve.tempsParQuestion);
+  }
+
+  choisirReponse(index: number): void {
+    if (this.correctionVisible()) return;
+
+    this.reponseSelectionnee.set(index);
+    this.correctionVisible.set(true);
+
+    const question = this.questionActuelle();
+
+    if (question?.reponses[index]?.estCorrecte) {
+      this.score.update(score => score + 1);
+    }
+
+    this.timer.arreter();
+  }
+
+  questionSuivante(): void {
+    if (this.indexQuestion() < this.nombreQuestions() - 1) {
+      this.indexQuestion.update(index => index + 1);
+      this.reponseSelectionnee.set(null);
+      this.correctionVisible.set(false);
+
+      const quiz = this.quiz();
+
+      if (quiz) {
+        this.timer.demarrer(quiz.tempsParQuestion);
+      }
+    } else {
+      this.terminerQuiz();
+    }
+  }
+
+  terminerQuiz(): void {
+    this.timer.arreter();
+
+    this.router.navigate(['/resultats'], {
+      state: {
+        quiz: this.quiz(),
+        score: this.score(),
+        totalQuestions: this.nombreQuestions()
+      }
+    });
+  }
+}
+
+[
+  {
+    "id": 1,
+    "titre": "Culture gÃ©nÃ©rale",
+    "description": "Testez vos connaissances gÃ©nÃ©rales.",
+    "categorie": "Culture",
+    "difficulte": "Facile",
+    "tempsParQuestion": 20,
+    "questions": [
+      {
+        "id": 1,
+        "enonce": "Quelle est la capitale du Maroc ?",
+        "reponses": [
+          { "id": 1, "texte": "Rabat", "estCorrecte": true },
+          { "id": 2, "texte": "Casablanca", "estCorrecte": false },
+          { "id": 3, "texte": "Tanger", "estCorrecte": false },
+          { "id": 4, "texte": "FÃ¨s", "estCorrecte": false }
+        ]
+      },
+      {
+        "id": 2,
+        "enonce": "Combien y a-t-il de continents ?",
+        "reponses": [
+          { "id": 1, "texte": "5", "estCorrecte": false },
+          { "id": 2, "texte": "6", "estCorrecte": false },
+          { "id": 3, "texte": "7", "estCorrecte": true },
+          { "id": 4, "texte": "8", "estCorrecte": false }
+        ]
+      }
+    ]
