@@ -1,3 +1,4 @@
+
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
@@ -14,12 +15,8 @@ interface Resultat {
 }
 
 const STORAGE_KEY = 'quizmaster_historique';
-
-// ⚠️ Vérifie ces routes dans app.routes.ts
 const ROUTE_CATALOGUE = '/catalogue';
 const ROUTE_HISTORIQUE = '/historique';
-
-// Circonférence de l'anneau SVG (rayon 52) : 2 × π × 52
 const CIRCONFERENCE = 326.73;
 
 @Component({
@@ -30,7 +27,6 @@ const CIRCONFERENCE = 326.73;
 })
 export class Resultats {
   readonly resultat = signal<Resultat | null>(null);
-
   readonly circonference = CIRCONFERENCE;
 
   readonly niveau = computed<'excellent' | 'moyen' | 'faible'>(() => {
@@ -40,17 +36,13 @@ export class Resultats {
     return 'faible';
   });
 
-  /** Le quiz est considéré comme réussi à partir de 50 %. */
   readonly reussi = computed(() => (this.resultat()?.pourcentage ?? 0) >= 50);
 
   readonly titreMessage = computed(() => {
     switch (this.niveau()) {
-      case 'excellent':
-        return 'Félicitations !';
-      case 'moyen':
-        return 'Bien joué !';
-      default:
-        return 'Courage !';
+      case 'excellent': return 'Félicitations !';
+      case 'moyen': return 'Bien joué !';
+      default: return 'Courage !';
     }
   });
 
@@ -66,7 +58,7 @@ export class Resultats {
   });
 
   readonly verdict = computed(() =>
-    this.reussi() ? 'Tu as réussi le quiz.' : 'Tu n’as pas encore réussi le quiz.',
+    this.reussi() ? 'Tu as réussi le quiz.' : 'Tu n’as pas encore réussi le quiz.'
   );
 
   readonly decalage = computed(() => {
@@ -79,16 +71,15 @@ export class Resultats {
     if (!r) return '';
     const d = new Date(r.date);
     if (isNaN(d.getTime())) return r.date;
-    const jour = d.toLocaleDateString('fr-FR', {
+
+    return `${d.toLocaleDateString('fr-FR', {
       day: '2-digit',
       month: 'long',
       year: 'numeric',
-    });
-    const heure = d.toLocaleTimeString('fr-FR', {
+    })} à ${d.toLocaleTimeString('fr-FR', {
       hour: '2-digit',
       minute: '2-digit',
-    });
-    return `${jour} à ${heure}`;
+    })}`;
   });
 
   constructor(private readonly router: Router) {
@@ -104,28 +95,54 @@ export class Resultats {
   }
 
   private charger(): void {
+    // 1. Lire le résultat envoyé par PassageQuiz
+    const navigation = this.router.getCurrentNavigation();
+    const state = navigation?.extras.state ?? history.state;
+
+    if (
+      state?.['quiz'] &&
+      typeof state['score'] === 'number' &&
+      typeof state['totalQuestions'] === 'number' &&
+      state['totalQuestions'] > 0
+    ) {
+      const quiz = state['quiz'];
+
+      const resultat: Resultat = {
+        id: Date.now(),
+        quizId: quiz.id,
+        quizTitre: quiz.titre,
+        score: state['score'],
+        totalQuestions: state['totalQuestions'],
+        pourcentage: Math.round(
+          (state['score'] / state['totalQuestions']) * 100
+        ),
+        date: new Date().toISOString(),
+        reponsesCorrectes: state['score'],
+        reponsesIncorrectes: state['totalQuestions'] - state['score'],
+      };
+
+      this.resultat.set(resultat);
+      return;
+    }
+
+    // 2. Sinon, lire le dernier résultat du LocalStorage
     try {
       const brut = localStorage.getItem(STORAGE_KEY);
-      if (!brut) {
-        this.resultat.set(null);
-        return;
-      }
+      if (!brut) return;
 
       const donnees: unknown = JSON.parse(brut);
-      if (!Array.isArray(donnees)) {
-        this.resultat.set(null);
-        return;
-      }
+      if (!Array.isArray(donnees)) return;
 
       const valides = donnees.filter((e) => this.estValide(e)) as Resultat[];
 
-      // La partie la plus récente. Le localStorage n'est jamais modifié.
       const derniere = [...valides].sort(
-        (a, b) => this.horodatage(b) - this.horodatage(a) || b.id - a.id,
+        (a, b) =>
+          this.horodatage(b) - this.horodatage(a) || b.id - a.id
       )[0];
 
       this.resultat.set(derniere ?? null);
-    } catch {
+    } catch (error) {
+      console.error('Erreur chargement résultat :', error);
       this.resultat.set(null);
     }
   }
@@ -138,6 +155,7 @@ export class Resultats {
   private estValide(element: unknown): element is Resultat {
     if (typeof element !== 'object' || element === null) return false;
     const r = element as Record<string, unknown>;
+
     return (
       typeof r['id'] === 'number' &&
       typeof r['quizId'] === 'number' &&
