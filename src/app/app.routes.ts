@@ -1,3 +1,4 @@
+
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
@@ -35,7 +36,7 @@ export const routes: Routes = [
       import('./features/gestion-quiz/gestion-quiz')
         .then((m) => m.GestionQuiz),
   },
-    {
+  {
     path: 'professeur/resultats',
     loadComponent: () =>
       import('./features/resultats-professeur/resultats-professeur')

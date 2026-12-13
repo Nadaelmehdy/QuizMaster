@@ -63,9 +63,16 @@ export class QuizService {
 
   // Ajouter un quiz
   ajouterQuiz(quiz: Quiz): void {
-    this.quizzesSignal.update(liste => [...liste, quiz]);
-    this.sauvegarderQuizzes();
+  const existe = this.quizzes().some(q => q.id === quiz.id);
+
+  if (existe) {
+    console.error('ID du quiz déjà utilisé :', quiz.id);
+    return;
   }
+
+  this.quizzesSignal.update(liste => [...liste, quiz]);
+  this.sauvegarderQuizzes();
+}
 
   // Modifier un quiz
   modifierQuiz(id: number, modifications: Partial<Quiz>): void {
