@@ -1,0 +1,79 @@
+<section class="resultats-prof">
+  <div class="page-header">
+    <div>
+      <h1>Résultats des étudiants</h1>
+      <p>Consultez les résultats enregistrés pour vos quiz.</p>
+    </div>
+
+    <div class="header-actions">
+      <a routerLink="/gestion-quiz" class="btn-secondaire">Gestion des quiz</a>
+      <button type="button" class="btn-principal" (click)="actualiser()">
+        Actualiser
+      </button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <span class="stat-label">Passages</span>
+      <strong>{{ nombrePassages() }}</strong>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Moyenne</span>
+      <strong>{{ moyenne() }} %</strong>
+    </div>
+  </div>
+
+  <input
+    class="recherche"
+    type="search"
+    placeholder="Rechercher un étudiant ou un quiz..."
+    [value]="recherche()"
+    (input)="changerRecherche($event)"
+  />
+
+  @if (lignesFiltrees().length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon">📊</div>
+      <h3>Aucun résultat à afficher</h3>
+      <p>Les résultats apparaîtront quand les étudiants passeront un quiz.</p>
+    </div>
+  } @else {
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Étudiant</th>
+            <th>Quiz</th>
+            <th>Score</th>
+            <th>%</th>
+            <th>Correctes</th>
+            <th>Incorrectes</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (ligne of lignesFiltrees(); track $index) {
+            <tr>
+              <td>{{ ligne.etudiant }}</td>
+              <td>{{ ligne.quizTitre }}</td>
+              <td>{{ ligne.score }} / {{ ligne.totalQuestions }}</td>
+              <td>
+                <span
+                  class="badge"
+                  [class.bon]="ligne.pourcentage >= 50"
+                  [class.faible]="ligne.pourcentage < 50"
+                >
+                  {{ ligne.pourcentage }} %
+                </span>
+              </td>
+              <td class="vert">{{ ligne.correctes }}</td>
+              <td class="rouge">{{ ligne.incorrectes }}</td>
+              <td>{{ ligne.date }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

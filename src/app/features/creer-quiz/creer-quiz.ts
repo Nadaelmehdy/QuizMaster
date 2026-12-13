@@ -1,4 +1,5 @@
-import { Component, inject } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   AbstractControl,
   FormArray,
@@ -16,15 +17,14 @@ import type { Quiz } from '../../shared/models/quiz.model';
 const NB_QUESTIONS_MIN = 5;
 const NB_REPONSES = 4;
 
-/** Champ texte obligatoire : refuse aussi les chaînes ne contenant que des espaces. */
 const texteObligatoire: ValidatorFn = (control) => {
   const valeur = control.value;
+
   return typeof valeur === 'string' && valeur.trim().length > 0
     ? null
     : { required: true };
 };
 
-/** Impose un nombre exact de réponses dans un FormArray. */
 const exactementNReponses =
   (n: number): ValidatorFn =>
   (control) =>
@@ -34,7 +34,6 @@ const exactementNReponses =
 
 @Component({
   selector: 'app-creer-quiz',
-  standalone: true,
   imports: [ReactiveFormsModule],
   templateUrl: './creer-quiz.html',
   styleUrl: './creer-quiz.scss'
@@ -43,30 +42,76 @@ export class CreerQuiz {
   private fb = inject(FormBuilder);
   private quizService = inject(QuizService);
   private i18n = inject(I18n);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
 
   readonly nbQuestionsMin = NB_QUESTIONS_MIN;
 
-  /** Clé de traduction du message affiché (et non le texte), pour suivre le changement de langue. */
+  // Route /creer-quiz/:id => mode modification, /creer-quiz => mode création
+  private readonly idBrut = this.route.snapshot.paramMap.get('id');
+  readonly modeModification = this.idBrut !== null;
+  private readonly quizId = this.idBrut !== null ? Number(this.idBrut) : null;
+
+  // Devient true si l'id de l'URL ne correspond à aucun quiz
+  readonly quizIntrouvable = signal(false);
+
+  private formulaireCharge = false;
+
   messageCle = '';
   messageType: 'succes' | 'erreur' = 'succes';
 
   form = this.fb.group({
     titre: this.fb.nonNullable.control('', texteObligatoire),
+
     description: this.fb.nonNullable.control('', texteObligatoire),
-    categorie: this.fb.nonNullable.control('', texteObligatoire),
-    difficulte: this.fb.nonNullable.control<Quiz['difficulte']>('Facile', Validators.required),
-    tempsParQuestion: this.fb.nonNullable.control(30, [
+
+    type: this.fb.nonNullable.control<'TEST' | 'EXAM'>(
+      'TEST',
+      Validators.required
+    ),
+
+    duree: this.fb.nonNullable.control(30, [
       Validators.required,
-      Validators.min(5),
+      Validators.min(1),
       Validators.max(300)
     ]),
+
+    publie: this.fb.nonNullable.control(false),
+
     questions: this.fb.array(
-      Array.from({ length: NB_QUESTIONS_MIN }, () => this.creerQuestion()),
+      Array.from(
+        { length: NB_QUESTIONS_MIN },
+        () => this.creerQuestion()
+      ),
       Validators.minLength(NB_QUESTIONS_MIN)
     )
   });
 
-  get questions() {
+  constructor() {
+    if (this.modeModification) {
+      // Les quiz peuvent arriver après le démarrage (premier chargement) :
+      // l'effect attend qu'ils soient disponibles, puis remplit le formulaire une seule fois.
+      effect(() => {
+        const quizzes = this.quizService.quizzes();
+
+        if (this.formulaireCharge) {
+          return;
+        }
+
+        const quiz = quizzes.find((q) => q.id === this.quizId);
+
+        if (quiz) {
+          this.chargerQuiz(quiz);
+          this.formulaireCharge = true;
+          this.quizIntrouvable.set(false);
+        } else if (quizzes.length > 0 || Number.isNaN(this.quizId)) {
+          this.quizIntrouvable.set(true);
+        }
+      });
+    }
+  }
+
+  get questions(): FormArray {
     return this.form.controls.questions;
   }
 
@@ -74,22 +119,28 @@ export class CreerQuiz {
     return this.i18n.traduire(cle);
   }
 
-  /** Lettres des réponses selon la langue (A,B,C,D / أ,ب,ج,د). */
   get lettres(): string[] {
     return this.t('creerQuiz.lettres').split(',');
   }
 
-  /** Crée une question : énoncé, 4 réponses et l'index de la bonne réponse (champ temporaire du formulaire). */
   creerQuestion() {
     return this.fb.group({
       enonce: this.fb.nonNullable.control('', texteObligatoire),
+
+      explication: this.fb.nonNullable.control('', texteObligatoire),
+
       reponses: this.fb.array(
-        Array.from({ length: NB_REPONSES }, () =>
-          this.fb.nonNullable.control('', texteObligatoire)
+        Array.from(
+          { length: NB_REPONSES },
+          () => this.fb.nonNullable.control('', texteObligatoire)
         ),
         exactementNReponses(NB_REPONSES)
       ),
-      bonneReponse: new FormControl<number | null>(null, Validators.required)
+
+      bonneReponse: new FormControl<number | null>(
+        null,
+        Validators.required
+      )
     });
   }
 
@@ -99,13 +150,16 @@ export class CreerQuiz {
 
   choisirBonneReponse(question: AbstractControl, index: number): void {
     const controle = question.get('bonneReponse');
+
     controle?.setValue(index);
     controle?.markAsDirty();
     controle?.markAsTouched();
   }
 
   estInvalide(controle: AbstractControl | null | undefined): boolean {
-    return !!controle && controle.invalid && (controle.touched || controle.dirty);
+    return !!controle &&
+      controle.invalid &&
+      (controle.touched || controle.dirty);
   }
 
   ajouterQuestion(): void {
@@ -118,6 +172,7 @@ export class CreerQuiz {
     }
   }
 
+  // Appelée à la soumission du formulaire (création OU modification)
   ajouterQuiz(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -128,16 +183,18 @@ export class CreerQuiz {
 
     const valeur = this.form.getRawValue();
 
-    const quiz: Quiz = {
-      id: Date.now(),
+    const donnees: Omit<Quiz, 'id'> = {
       titre: valeur.titre.trim(),
       description: valeur.description.trim(),
-      categorie: valeur.categorie.trim(),
-      difficulte: valeur.difficulte,
-      tempsParQuestion: Number(valeur.tempsParQuestion),
+      type: valeur.type,
+      duree: Number(valeur.duree),
+      publie: valeur.publie,
+
       questions: valeur.questions.map((question, indexQuestion) => ({
         id: indexQuestion + 1,
         enonce: question.enonce.trim(),
+        explication: question.explication.trim(),
+
         reponses: question.reponses.map((texte, indexReponse) => ({
           id: indexReponse + 1,
           texte: texte.trim(),
@@ -146,21 +203,81 @@ export class CreerQuiz {
       }))
     };
 
-    this.quizService.ajouterQuiz(quiz);
+    if (this.modeModification) {
+      if (
+        this.quizId === null ||
+        !this.quizService.obtenirQuiz(this.quizId)
+      ) {
+        this.quizIntrouvable.set(true);
+        return;
+      }
+
+      // L'identifiant du quiz est conservé par le service
+      this.quizService.modifierQuiz(this.quizId, donnees);
+      this.router.navigate(['/gestion-quiz']);
+      return;
+    }
+
+    this.quizService.ajouterQuiz({
+      id: this.quizService.genererIdQuiz(),
+      ...donnees
+    });
 
     this.reinitialiserFormulaire();
+
     this.messageType = 'succes';
     this.messageCle = 'creerQuiz.succes';
   }
 
+  // Remplit le formulaire avec un quiz existant
+  private chargerQuiz(quiz: Quiz): void {
+    this.questions.clear();
+
+    for (const question of quiz.questions) {
+      const groupe = this.creerQuestion();
+      const indexBonne = question.reponses.findIndex((r) => r.estCorrecte);
+
+      groupe.patchValue({
+        enonce: question.enonce,
+        explication: question.explication ?? '',
+        bonneReponse: indexBonne >= 0 ? indexBonne : null
+      });
+
+      groupe.controls.reponses.patchValue(
+        question.reponses.map((r) => r.texte)
+      );
+
+      this.questions.push(groupe);
+    }
+
+    this.form.patchValue({
+      titre: quiz.titre,
+      description: quiz.description,
+      type: quiz.type,
+      duree: quiz.duree,
+      publie: quiz.publie
+    });
+
+    this.form.markAsPristine();
+    this.form.markAsUntouched();
+  }
+
   private reinitialiserFormulaire(): void {
     this.questions.clear();
+
     for (let i = 0; i < NB_QUESTIONS_MIN; i++) {
       this.questions.push(this.creerQuestion());
     }
 
-    this.form.reset();
+    this.form.reset({
+      titre: '',
+      description: '',
+      type: 'TEST',
+      duree: 30,
+      publie: false
+    });
+
     this.form.markAsPristine();
     this.form.markAsUntouched();
-  } 
+  }
 }
