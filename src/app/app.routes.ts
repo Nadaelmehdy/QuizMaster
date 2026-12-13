@@ -11,6 +11,8 @@ export const routes: Routes = [
     path: 'catalogue',
     loadComponent: () =>
       import('./features/catalogue/catalogue').then((m) => m.Catalogue),
+  },
+  {
     path: 'passage-quiz/:id',
     loadComponent: () =>
       import('./features/passage-quiz/passage-quiz')
@@ -35,3 +37,4 @@ export const routes: Routes = [
         .then((m) => m.Historique),
   },
 ];
+
