@@ -3,9 +3,9 @@
     "id": 1,
     "titre": "Culture générale",
     "description": "Testez vos connaissances générales.",
-    "categorie": "Culture",
-    "difficulte": "Facile",
-    "tempsParQuestion": 20,
+    "type": "TEST",
+    "duree": 5,
+    "publie": true,
     "questions": [
       {
         "id": 1,
@@ -15,7 +15,8 @@
           { "id": 2, "texte": "Casablanca", "estCorrecte": false },
           { "id": 3, "texte": "Tanger", "estCorrecte": false },
           { "id": 4, "texte": "Fès", "estCorrecte": false }
-        ]
+        ],
+        "explication": "Rabat est la capitale administrative du Maroc, même si Casablanca est la plus grande ville."
       },
       {
         "id": 2,
@@ -25,7 +26,8 @@
           { "id": 2, "texte": "6", "estCorrecte": false },
           { "id": 3, "texte": "7", "estCorrecte": true },
           { "id": 4, "texte": "8", "estCorrecte": false }
-        ]
+        ],
+        "explication": "On compte généralement 7 continents : Afrique, Amérique du Nord, Amérique du Sud, Antarctique, Asie, Europe et Océanie."
       }
     ]
   },
@@ -33,9 +35,9 @@
     "id": 2,
     "titre": "Informatique",
     "description": "Découvrez les bases de l'informatique.",
-    "categorie": "Technologie",
-    "difficulte": "Moyen",
-    "tempsParQuestion": 30,
+    "type": "TEST",
+    "duree": 10,
+    "publie": true,
     "questions": [
       {
         "id": 1,
@@ -45,7 +47,8 @@
           { "id": 2, "texte": "HighText Machine Language", "estCorrecte": false },
           { "id": 3, "texte": "HyperTool Multi Language", "estCorrecte": false },
           { "id": 4, "texte": "HomeText Markup Language", "estCorrecte": false }
-        ]
+        ],
+        "explication": "HTML signifie HyperText Markup Language : c'est le langage de balisage qui structure les pages web."
       },
       {
         "id": 2,
@@ -55,7 +58,8 @@
           { "id": 2, "texte": "TypeScript", "estCorrecte": true },
           { "id": 3, "texte": "C", "estCorrecte": false },
           { "id": 4, "texte": "PHP", "estCorrecte": false }
-        ]
+        ],
+        "explication": "Angular est écrit en TypeScript et les applications Angular sont développées avec ce langage."
       }
     ]
   },
@@ -63,9 +67,9 @@
     "id": 3,
     "titre": "Sciences",
     "description": "Quelques questions sur les sciences.",
-    "categorie": "Sciences",
-    "difficulte": "Difficile",
-    "tempsParQuestion": 25,
+    "type": "EXAM",
+    "duree": 5,
+    "publie": true,
     "questions": [
       {
         "id": 1,
@@ -75,7 +79,8 @@
           { "id": 2, "texte": "O2", "estCorrecte": false },
           { "id": 3, "texte": "H2O", "estCorrecte": true },
           { "id": 4, "texte": "NaCl", "estCorrecte": false }
-        ]
+        ],
+        "explication": "Une molécule d'eau contient 2 atomes d'hydrogène et 1 atome d'oxygène, d'où H2O."
       },
       {
         "id": 2,
@@ -85,7 +90,8 @@
           { "id": 2, "texte": "Mars", "estCorrecte": false },
           { "id": 3, "texte": "Mercure", "estCorrecte": true },
           { "id": 4, "texte": "Jupiter", "estCorrecte": false }
-        ]
+        ],
+        "explication": "Mercure est la planète la plus proche du Soleil dans le système solaire."
       }
     ]
   }
