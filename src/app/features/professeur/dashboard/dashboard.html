@@ -1,0 +1,110 @@
+
+<section class="dashboard-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">ESPACE PROFESSEUR</span>
+      <h1>Tableau de bord</h1>
+      <p>Bienvenue dans votre espace de gestion pédagogique.</p>
+    </div>
+
+    <div class="header-icon">✦</div>
+  </div>
+
+  <!-- Welcome Card -->
+  <div class="welcome-card">
+    <div class="welcome-content">
+      <span class="welcome-label">VOTRE ESPACE DE GESTION</span>
+      <h2>Bienvenue, Professeur !</h2>
+      <p>
+        Gérez vos étudiants et suivez l'activité de votre plateforme
+        depuis un seul espace.
+      </p>
+      <a routerLink="/professeur/etudiants" class="welcome-btn">
+        Gérer les étudiants →
+      </a>
+    </div>
+
+    <div class="welcome-decoration">✦</div>
+  </div>
+
+  <!-- Statistics -->
+  <div class="section-heading">
+    <div>
+      <h2>Vue d'ensemble</h2>
+      <p>Les statistiques de votre plateforme</p>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+
+    <div class="stat-card students-card">
+      <div class="stat-top">
+        <div class="stat-icon">♙</div>
+        <span class="stat-tag">Étudiants</span>
+      </div>
+      <strong>{{ totalStudents() }}</strong>
+      <p>Total des étudiants inscrits</p>
+    </div>
+
+    <div class="stat-card quizzes-card">
+      <div class="stat-top">
+        <div class="stat-icon">▤</div>
+        <span class="stat-tag">Quiz</span>
+      </div>
+      <strong>{{ totalQuizzes() }}</strong>
+      <p>Total des quiz disponibles</p>
+    </div>
+
+    <div class="stat-card results-card">
+      <div class="stat-top">
+        <div class="stat-icon">▥</div>
+        <span class="stat-tag">Résultats</span>
+      </div>
+      <strong>{{ totalResults() }}</strong>
+      <p>Total des résultats enregistrés</p>
+    </div>
+
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="section-heading">
+    <div>
+      <h2>Accès rapide</h2>
+      <p>Accédez directement aux fonctionnalités principales</p>
+    </div>
+  </div>
+
+  <div class="actions-grid">
+
+    <a routerLink="/professeur/etudiants" class="action-card">
+      <div class="action-icon purple">♙</div>
+      <div>
+        <h3>Gestion des étudiants</h3>
+        <p>Consulter, ajouter et gérer les étudiants.</p>
+      </div>
+      <span class="arrow">→</span>
+    </a>
+
+    <a routerLink="/creer-quiz" class="action-card">
+      <div class="action-icon blue">✎</div>
+      <div>
+        <h3>Créer un quiz</h3>
+        <p>Préparer de nouveaux quiz pour les étudiants.</p>
+      </div>
+      <span class="arrow">→</span>
+    </a>
+
+    <a routerLink="/historique" class="action-card">
+      <div class="action-icon pink">▤</div>
+      <div>
+        <h3>Historique</h3>
+        <p>Consulter l'activité et les résultats des quiz.</p>
+      </div>
+      <span class="arrow">→</span>
+    </a>
+
+  </div>
+
+</section>

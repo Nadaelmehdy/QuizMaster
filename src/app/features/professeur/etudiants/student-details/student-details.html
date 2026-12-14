@@ -1,0 +1,59 @@
+
+<div class="details-container">
+
+  <div class="page-header">
+    <div>
+      <h2>Détails de l'étudiant</h2>
+      <p>Consultez les informations de cet étudiant.</p>
+    </div>
+
+    <a routerLink="/professeur/etudiants" class="back-btn">
+      ← Retour à la liste
+    </a>
+  </div>
+
+  @if (student) {
+    <div class="details-card">
+
+      <div class="student-avatar">
+        {{ student.nom.charAt(0).toUpperCase() }}
+      </div>
+
+      <h3>{{ student.nom }}</h3>
+      <span class="status">Étudiant</span>
+
+      <div class="info-list">
+        <div class="info-item">
+          <span>Nom complet</span>
+          <strong>{{ student.nom }}</strong>
+        </div>
+
+        <div class="info-item">
+          <span>Adresse email</span>
+          <strong>{{ student.email }}</strong>
+        </div>
+
+        <div class="info-item">
+          <span>Numéro Apogée</span>
+          <strong>{{ student.apogee }}</strong>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a
+          [routerLink]="['/professeur/etudiants/modifier', student.id]"
+          class="edit-btn">
+          Modifier
+        </a>
+      </div>
+
+    </div>
+  } @else {
+    <div class="not-found">
+      <h3>Étudiant introuvable</h3>
+      <p>Cet étudiant n'existe pas ou a été supprimé.</p>
+      <a routerLink="/professeur/etudiants">Retour à la liste</a>
+    </div>
+  }
+
+</div>
