@@ -1,0 +1,147 @@
+
+<section class="students-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">ESPACE PROFESSEUR</span>
+      <h1>Gestion des étudiants</h1>
+      <p>Consultez et gérez les informations de vos étudiants.</p>
+    </div>
+
+    <a class="add-btn" routerLink="/professeur/etudiants/ajouter">
+      <span class="plus">+</span>
+      Ajouter un étudiant
+    </a>
+  </div>
+
+  <!-- Statistics -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">♙</div>
+      <div>
+        <span class="stat-label">Total étudiants</span>
+        <strong>{{ totalStudents() }}</strong>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon purple-icon">⌕</div>
+      <div>
+        <span class="stat-label">Résultats de recherche</span>
+        <strong>{{ filteredStudents().length }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Students list -->
+  <div class="content-card">
+
+    <div class="list-header">
+      <div>
+        <h2>Liste des étudiants</h2>
+        <p>Retrouvez les informations de vos étudiants.</p>
+      </div>
+
+      <div class="search-box">
+        <span>⌕</span>
+        <input
+          type="text"
+          placeholder="Rechercher un étudiant..."
+          (input)="onSearch($event)"
+        />
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>ÉTUDIANT</th>
+            <th>EMAIL PROFESSIONNEL</th>
+            <th>NUMÉRO APOGÉE</th>
+            <th class="actions-heading">ACTIONS</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (student of filteredStudents(); track student.id) {
+            <tr>
+              <td>
+                <div class="student-info">
+                  <div class="avatar">
+                    {{ student.nom.charAt(0).toUpperCase() }}
+                  </div>
+                  <span class="student-name">{{ student.nom }}</span>
+                </div>
+              </td>
+
+              <td class="email-cell">{{ student.email }}</td>
+
+              <td>
+                <span class="apogee-badge">{{ student.apogee }}</span>
+              </td>
+
+              <td>
+                <div class="actions">
+
+                  <!-- Voir les détails -->
+                  <a
+                    class="action-btn view-btn"
+                    [routerLink]="['/professeur/etudiants/details', student.id]"
+                    title="Consulter"
+                  >
+                    Voir
+                  </a>
+
+                  <!-- Modifier -->
+                  <a
+                    class="action-btn edit-btn"
+                    [routerLink]="['/professeur/etudiants/modifier', student.id]"
+                    title="Modifier"
+                  >
+                    Modifier
+                  </a>
+
+                  <!-- Supprimer -->
+                  <button
+                    class="action-btn delete-btn"
+                    (click)="deleteStudent(student.id)"
+                    title="Supprimer"
+                  >
+                    Supprimer
+                  </button>
+
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4">
+                <div class="empty-state">
+                  <div class="empty-icon">♙</div>
+                  <h3>Aucun étudiant trouvé</h3>
+                  <p>
+                    @if (searchTerm()) {
+                      Aucun résultat ne correspond à votre recherche.
+                    } @else {
+                      Vous n'avez pas encore ajouté d'étudiants.
+                    }
+                  </p>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-footer">
+      <span>
+        {{ filteredStudents().length }} étudiant(s) affiché(s)
+      </span>
+    </div>
+
+  </div>
+
+</section>

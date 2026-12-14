@@ -3,19 +3,24 @@
   <div class="navbar__container">
 
     <!-- Logo -->
-    <a routerLink="/" class="navbar__logo" (click)="fermerMenu()">
+    <a routerLink="/professeur/dashboard" class="navbar__logo" (click)="fermerMenu()">
       <span class="logo__icon">Q</span>
       <span>Quiz<span class="logo__accent">Master</span></span>
     </a>
 
-    <!-- Navigation centrée -->
+    <!-- Navigation -->
     <div class="navbar__links" [class.active]="menuOuvert()">
 
-      <a routerLink="/"
+      <a routerLink="/professeur/dashboard"
          routerLinkActive="active"
-         [routerLinkActiveOptions]="{ exact: true }"
          (click)="fermerMenu()">
-        Accueil
+        Dashboard
+      </a>
+
+      <a routerLink="/professeur/etudiants"
+         routerLinkActive="active"
+         (click)="fermerMenu()">
+        Gestion des étudiants
       </a>
 
       <a routerLink="/catalogue"
@@ -23,7 +28,7 @@
          (click)="fermerMenu()">
         Catalogue
       </a>
-      
+
       <a routerLink="/creer-quiz"
          routerLinkActive="active"
          (click)="fermerMenu()">
@@ -85,4 +90,3 @@
 
   </div>
 </nav>
-
