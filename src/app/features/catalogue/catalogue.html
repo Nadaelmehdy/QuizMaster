@@ -1,24 +1,45 @@
+
 <main class="qm-page">
   <div class="qm-conteneur">
 
     <header class="qm-entete">
       <div>
         <span class="qm-badge">
-          <svg class="qm-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>
+          <svg class="qm-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="4" width="7" height="7" rx="2"/>
+            <rect x="13" y="4" width="7" height="7" rx="2"/>
+            <rect x="4" y="13" width="7" height="7" rx="2"/>
+            <rect x="13" y="13" width="7" height="7" rx="2"/>
+          </svg>
           Bibliothèque
         </span>
-        <h1 class="qm-titre">Catalogue <span class="qm-accent">des quiz</span></h1>
-        <p class="qm-sous-titre">Choisissez un sujet et lancez-vous.</p>
+
+        <h1 class="qm-titre">
+          Catalogue <span class="qm-accent">des quiz</span>
+        </h1>
+
+        <p class="qm-sous-titre">
+          Choisissez un sujet et lancez-vous.
+        </p>
       </div>
+
       <a class="qm-btn qm-btn--secondaire" routerLink="/creer-quiz">
-        <svg class="qm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <svg class="qm-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
         Créer un quiz
       </a>
     </header>
 
     <section class="outils" aria-label="Filtres">
+
+      <!-- Recherche -->
       <label class="recherche">
-        <svg class="qm-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <svg class="qm-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="m20 20-3.5-3.5"/>
+        </svg>
+
         <input
           type="search"
           placeholder="Rechercher un quiz…"
@@ -28,59 +49,77 @@
         />
       </label>
 
+      <!-- Filtre par type -->
       <div class="ligne">
-        <span class="libelle">Catégorie</span>
-        <div class="groupe" role="group" aria-label="Filtrer par catégorie">
-          @for (categorie of categories(); track categorie) {
+        <span class="libelle">Type de quiz</span>
+
+        <div class="groupe" role="group" aria-label="Filtrer par type de quiz">
+          @for (type of types; track type) {
             <button
               type="button"
               class="puce"
-              [class.puce--active]="categorie === categorieSelectionnee()"
-              [attr.aria-pressed]="categorie === categorieSelectionnee()"
-              (click)="changerCategorie(categorie)"
-            >{{ categorie }}</button>
+              [class.puce--active]="type === typeSelectionne()"
+              [attr.aria-pressed]="type === typeSelectionne()"
+              (click)="changerType(type)"
+            >
+              {{ type }}
+            </button>
           }
         </div>
       </div>
 
-      <div class="ligne">
-        <span class="libelle">Difficulté</span>
-        <div class="groupe" role="group" aria-label="Filtrer par difficulté">
-          @for (niveau of niveaux; track niveau) {
-            <button
-              type="button"
-              class="puce"
-              [class.puce--active]="niveau === niveauSelectionne()"
-              [attr.aria-pressed]="niveau === niveauSelectionne()"
-              (click)="changerNiveau(niveau)"
-            >{{ niveau }}</button>
-          }
-        </div>
-      </div>
     </section>
 
+    <!-- Résultats -->
     @if (quizzesFiltres().length > 0) {
+
       <p class="compte" aria-live="polite">
-        {{ quizzesFiltres().length }} {{ quizzesFiltres().length > 1 ? 'quiz trouvés' : 'quiz trouvé' }}
+        {{ quizzesFiltres().length }}
+        {{ quizzesFiltres().length > 1 ? 'quiz trouvés' : 'quiz trouvé' }}
       </p>
+
       <div class="grille">
         @for (quiz of quizzesFiltres(); track quiz.id) {
           <app-carte-quiz [quiz]="quiz" />
         }
       </div>
+
     } @else {
+
+      <!-- Aucun résultat -->
       <section class="vide">
         <span class="vide__icone" aria-hidden="true">
-          <svg class="qm-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <svg class="qm-ico" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m20 20-3.5-3.5"/>
+          </svg>
         </span>
+
         <h2>Aucun quiz trouvé</h2>
-        <p>Modifiez votre recherche ou retirez un filtre pour voir plus de résultats.</p>
+
+        <p>
+          Modifiez votre recherche ou retirez un filtre
+          pour voir plus de résultats.
+        </p>
+
         @if (filtresActifs()) {
-          <button type="button" class="qm-btn qm-btn--primaire" (click)="reinitialiser()">Réinitialiser les filtres</button>
+          <button
+            type="button"
+            class="qm-btn qm-btn--primaire"
+            (click)="reinitialiser()"
+          >
+            Réinitialiser les filtres
+          </button>
         } @else {
-          <a class="qm-btn qm-btn--primaire" routerLink="/creer-quiz">Créer le premier quiz</a>
+          <a
+            class="qm-btn qm-btn--primaire"
+            routerLink="/creer-quiz"
+          >
+            Créer le premier quiz
+          </a>
         }
       </section>
+
     }
 
   </div>

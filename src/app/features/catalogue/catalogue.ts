@@ -1,12 +1,12 @@
+
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { QuizService } from '../../core/services/quiz';
 import { CarteQuiz } from '../../shared/components/carte-quiz/carte-quiz';
 
-const TOUTES = 'Toutes';
-const TOUS_NIVEAUX = 'Tous les niveaux';
+const TOUS = 'Tous';
+const TOUS_TYPES = 'Tous les types';
 
-/** Recherche insensible à la casse et aux accents. */
 const normaliser = (texte: string): string =>
   texte.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
@@ -23,50 +23,41 @@ export class Catalogue {
   quizzes = this.quizService.quizzes;
 
   recherche = signal('');
-  categorieSelectionnee = signal(TOUTES);
-  niveauSelectionne = signal(TOUS_NIVEAUX);
+  typeSelectionne = signal(TOUS_TYPES);
 
-  readonly niveaux = [TOUS_NIVEAUX, 'Facile', 'Moyen', 'Difficile'];
-
-  categories = computed(() => [TOUTES, ...new Set(this.quizzes().map((quiz) => quiz.categorie))]);
+  readonly types = [TOUS_TYPES, 'TEST', 'EXAM'];
 
   quizzesFiltres = computed(() => {
     const terme = normaliser(this.recherche());
 
     return this.quizzes().filter((quiz) => {
-      const correspondRecherche =
-        !terme || normaliser(`${quiz.titre} ${quiz.description} ${quiz.categorie}`).includes(terme);
-      const correspondCategorie =
-        this.categorieSelectionnee() === TOUTES || quiz.categorie === this.categorieSelectionnee();
-      const correspondNiveau =
-        this.niveauSelectionne() === TOUS_NIVEAUX || quiz.difficulte === this.niveauSelectionne();
+      const correspondRecherche = !terme ||
+        normaliser(`${quiz.titre} ${quiz.description}`).includes(terme);
 
-      return correspondRecherche && correspondCategorie && correspondNiveau;
+      const correspondType =
+        this.typeSelectionne() === TOUS_TYPES ||
+        quiz.type === this.typeSelectionne();
+
+      return correspondRecherche && correspondType;
     });
   });
 
   filtresActifs = computed(
     () =>
       this.recherche().trim() !== '' ||
-      this.categorieSelectionnee() !== TOUTES ||
-      this.niveauSelectionne() !== TOUS_NIVEAUX,
+      this.typeSelectionne() !== TOUS_TYPES,
   );
 
   changerRecherche(valeur: string): void {
     this.recherche.set(valeur);
   }
 
-  changerCategorie(categorie: string): void {
-    this.categorieSelectionnee.set(categorie);
-  }
-
-  changerNiveau(niveau: string): void {
-    this.niveauSelectionne.set(niveau);
+  changerType(type: string): void {
+    this.typeSelectionne.set(type);
   }
 
   reinitialiser(): void {
     this.recherche.set('');
-    this.categorieSelectionnee.set(TOUTES);
-    this.niveauSelectionne.set(TOUS_NIVEAUX);
+    this.typeSelectionne.set(TOUS_TYPES);
   }
 }
