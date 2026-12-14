@@ -1,0 +1,100 @@
+
+<main class="qm-page auth">
+  <section class="auth__carte" aria-labelledby="titre-login">
+
+    <span class="qm-badge">
+      <svg class="qm-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M22 10 12 5 2 10l10 5 10-5zM6 12v5c3 2 9 2 12 0v-5"/>
+      </svg>
+      Espace étudiant
+    </span>
+
+    <h1 id="titre-login" class="auth__titre">
+      Connexion <span class="qm-accent">étudiant</span>
+    </h1>
+
+    <p class="qm-sous-titre">
+      Connectez-vous avec votre email professionnel et votre numéro Apogée.
+    </p>
+
+    @if (erreur()) {
+      <div class="auth__alerte" role="alert">
+        {{ erreur() }}
+      </div>
+    }
+
+    <form
+      class="auth__form"
+      [formGroup]="formulaire"
+      (ngSubmit)="soumettre()"
+      novalidate
+    >
+
+      <div class="champ">
+        <label for="email">Email professionnel</label>
+
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          autocomplete="username"
+          placeholder="nom.prenom@etu.uae.ac.ma"
+          [class.champ__input--erreur]="afficherErreur('email')"
+          [attr.aria-invalid]="afficherErreur('email') ? 'true' : null"
+          [attr.aria-describedby]="afficherErreur('email') ? 'err-email' : null"
+        />
+
+        @if (afficherErreur('email')) {
+          <p id="err-email" class="champ__erreur" role="alert">
+            {{ afficherErreur('email') }}
+          </p>
+        }
+      </div>
+
+      <div class="champ">
+        <label for="apogee">Numéro Apogée</label>
+
+        <input
+          id="apogee"
+          type="text"
+          inputmode="numeric"
+          formControlName="apogee"
+          autocomplete="off"
+          placeholder="Votre numéro Apogée"
+          [class.champ__input--erreur]="afficherErreur('apogee')"
+          [attr.aria-invalid]="afficherErreur('apogee') ? 'true' : null"
+          [attr.aria-describedby]="afficherErreur('apogee') ? 'err-apogee' : null"
+        />
+
+        @if (afficherErreur('apogee')) {
+          <p id="err-apogee" class="champ__erreur" role="alert">
+            {{ afficherErreur('apogee') }}
+          </p>
+        }
+      </div>
+
+      <button
+        type="submit"
+        class="qm-btn qm-btn--primaire auth__bouton"
+        [disabled]="chargement()"
+      >
+        @if (chargement()) {
+          <span class="spinner" aria-hidden="true"></span>
+          Connexion en cours…
+        } @else {
+          Se connecter
+        }
+      </button>
+
+    </form>
+
+    <p class="auth__lien">
+      Vous êtes professeur ?
+      <a routerLink="/login-professeur">
+        Connexion professeur
+      </a>
+    </p>
+
+  </section>
+</main>
+

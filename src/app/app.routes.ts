@@ -1,11 +1,18 @@
 
 import { Routes } from '@angular/router';
+import { roleGuard } from './core/guards/auth-guard';
 
 export const routes: Routes = [
   {
     path: '',
+    redirectTo: 'login',
+    pathMatch: 'full',
+  },
+  {
+    path: 'login',
     loadComponent: () =>
-      import('./features/accueil/accueil').then((m) => m.Accueil),
+      import('./features/auth/login/login')
+        .then((m) => m.Login),
   },
   {
     path: 'catalogue',
@@ -54,4 +61,43 @@ export const routes: Routes = [
       import('./features/historique/historique')
         .then((m) => m.Historique),
   },
+
+  // Authentification Étudiant
+  {
+    path: 'login-etudiant',
+    loadComponent: () =>
+      import('./features/auth/student-login/student-login')
+        .then((m) => m.StudentLogin),
+  },
+
+  // Authentification Professeur
+  {
+    path: 'login-professeur',
+    loadComponent: () =>
+      import('./features/auth/professor-login/professor-login')
+        .then((m) => m.ProfessorLogin),
+  },
+
+  // Espace Étudiant protégé
+  {
+    path: 'espace-etudiant',
+    canActivate: [roleGuard('STUDENT')],
+    loadComponent: () =>
+      import('./features/espace-etudiant/espace-etudiant')
+        .then((m) => m.EspaceEtudiant),
+  },
+
+  // Espace Professeur protégé
+  {
+    path: 'espace-professeur',
+    canActivate: [roleGuard('PROFESSOR')],
+    loadComponent: () =>
+      import('./features/espace-professeur/espace-professeur')
+        .then((m) => m.EspaceProfesseur),
+  },
+  {
+    path: '**',
+    redirectTo: 'login',
+  }
+  // Les routes existantes restent non protégées pour l'instant.
 ];
