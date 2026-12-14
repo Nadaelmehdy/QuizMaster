@@ -1,0 +1,125 @@
+<section class="gestion-quiz">
+  <div class="page-header">
+    <div>
+      <h1>Gestion des quiz</h1>
+      <p>Consultez, publiez et gérez vos tests et examens.</p>
+    </div>
+
+    <div class="header-actions">
+      <a routerLink="/professeur/resultats" class="btn-secondaire">
+        Résultats des étudiants
+      </a>
+      <a routerLink="/creer-quiz" class="btn-ajouter">
+        <span>+</span>
+        Créer un quiz
+      </a>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <span class="stat-label">Total des quiz</span>
+      <strong>{{ nombreQuiz() }}</strong>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-label">Quiz publiés</span>
+      <strong>{{ quizPublies().length }}</strong>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-label">Quiz en brouillon</span>
+      <strong>{{ quizBrouillons().length }}</strong>
+    </div>
+  </div>
+
+  <div class="liste-header">
+    <h2>Liste des quiz</h2>
+    <span>{{ quizAffiches().length }} quiz affiché(s)</span>
+  </div>
+
+  <div class="filtres">
+    <button
+      type="button"
+      [class.actif]="filtre() === 'TOUS'"
+      (click)="changerFiltre('TOUS')"
+    >
+      Tous
+    </button>
+    <button
+      type="button"
+      [class.actif]="filtre() === 'PUBLIES'"
+      (click)="changerFiltre('PUBLIES')"
+    >
+      Publiés
+    </button>
+    <button
+      type="button"
+      [class.actif]="filtre() === 'BROUILLONS'"
+      (click)="changerFiltre('BROUILLONS')"
+    >
+      Brouillons
+    </button>
+  </div>
+
+  @if (quizAffiches().length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon">📝</div>
+      <h3>Aucun quiz à afficher</h3>
+      <p>Créez un quiz ou changez de filtre.</p>
+      <a routerLink="/creer-quiz" class="btn-ajouter">Créer un quiz</a>
+    </div>
+  } @else {
+    <div class="quiz-list">
+      @for (quiz of quizAffiches(); track quiz.id) {
+        <article class="quiz-card">
+          <div class="quiz-info">
+            <div class="quiz-title-row">
+              <h3>{{ quiz.titre }}</h3>
+
+              <span
+                class="status"
+                [class.publie]="quiz.publie"
+                [class.brouillon]="!quiz.publie"
+              >
+                {{ quiz.publie ? 'Publié' : 'Brouillon' }}
+              </span>
+            </div>
+
+            <p class="description">
+              {{ quiz.description || 'Aucune description' }}
+            </p>
+
+            <div class="quiz-meta">
+              <span>{{ quiz.type === 'TEST' ? 'Test' : 'Examen' }}</span>
+              <span>{{ quiz.duree }} minutes</span>
+              <span>{{ quiz.questions.length }} questions</span>
+            </div>
+          </div>
+
+          <div class="quiz-actions">
+            <a [routerLink]="['/creer-quiz', quiz.id]" class="btn-modifier">
+              Modifier
+            </a>
+
+            <button
+              type="button"
+              class="btn-publication"
+              (click)="publierOuDepublier(quiz.id, quiz.publie)"
+            >
+              {{ quiz.publie ? 'Dépublier' : 'Publier' }}
+            </button>
+
+            <button
+              type="button"
+              class="btn-supprimer"
+              (click)="supprimerQuiz(quiz.id)"
+            >
+              Supprimer
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

@@ -1,94 +1,75 @@
-$violet: #6d28d9;
-$violet-fonce: #5b21b6;
-$violet-clair: #ede9fe;
-$violet-tres-clair: #f5f3ff;
-$texte: #1e293b;
-$texte-doux: #64748b;
-$bordure: #cbd5e1;
-$bordure-claire: #e2e8f0;
-$vert: #15803d;
-$vert-clair: #f0fdf4;
-$rouge: #b91c1c;
-$rouge-clair: #fee2e2;
+$violet: #6c4de0;
+$violet-fonce: #5638c4;
+$fond: #f7f5fd;
+$marine: #2b2660;
+$vert: #1fa971;
+$rouge: #e5484d;
+$texte: #45405f;
+$bordure: #e3def5;
+
+:host {
+  display: block;
+  min-height: 100%;
+  background: $fond;
+}
 
 .creation {
-  max-width: 1000px;
+  max-width: 980px;
   margin: 0 auto;
-  padding: 32px 20px 60px;
+  padding: 40px 24px 70px;
+  color: $texte;
 
   header {
     margin-bottom: 28px;
 
     h1 {
-      color: $texte;
-      font-size: 30px;
       margin: 0 0 8px;
+      color: $marine;
+      font-size: 30px;
+      font-weight: 800;
     }
 
     p {
-      color: $texte-doux;
       margin: 0;
+      color: #8c879f;
+      font-size: 14px;
     }
   }
 }
 
-/* ---------- Panneaux ---------- */
 .panel {
-  padding: 24px;
   margin-bottom: 28px;
-  background: #fff;
-  border: 1px solid $bordure-claire;
-  border-radius: 16px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  padding: 26px;
+  border: 1px solid #eeeaf8;
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 5px 18px rgba(43, 38, 96, 0.05);
 }
 
 .panel-title {
   margin: 0 0 20px;
-  color: $violet;
-  font-size: 19px;
+  color: $marine;
+  font-size: 18px;
+  font-weight: 800;
 }
 
-.section-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 16px;
-
-  h2 {
-    margin: 0;
-    color: $texte;
-    font-size: 22px;
-  }
-
-  .counter {
-    padding: 4px 12px;
-    background: $violet-clair;
-    color: $violet;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 600;
-  }
-}
-
-/* ---------- Champs ---------- */
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 20px;
+  gap: 7px;
+  margin-bottom: 18px;
 
   label {
-    font-weight: 600;
-    color: #334155;
-    font-size: 14px;
+    color: $marine;
+    font-size: 13px;
+    font-weight: 700;
   }
+}
 
-  textarea {
-    min-height: 90px;
-    resize: vertical;
-  }
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
 }
 
 input[type='text'],
@@ -96,276 +77,265 @@ input[type='number'],
 textarea,
 select {
   width: 100%;
-  padding: 12px 14px;
-  border: 1px solid $bordure;
-  border-radius: 10px;
-  background: #fff;
-  color: $texte;
-  font-size: 15px;
-  font-family: inherit;
   box-sizing: border-box;
-  transition: border-color 0.15s, box-shadow 0.15s;
-
-  &::placeholder {
-    color: #94a3b8;
-  }
+  padding: 12px 14px;
+  border: 1.5px solid $bordure;
+  border-radius: 12px;
+  background: #fcfbff;
+  color: $texte;
+  font: inherit;
+  font-size: 14px;
+  transition: 0.2s ease;
 
   &:focus {
     outline: none;
     border-color: $violet;
-    box-shadow: 0 0 0 3px rgba($violet, 0.15);
-  }
-
-  &.ng-invalid.ng-touched,
-  &.ng-invalid.ng-dirty {
-    border-color: $rouge;
-    background: #fffafa;
+    box-shadow: 0 0 0 4px rgba(108, 77, 224, 0.12);
   }
 }
 
-.form-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-
-  .form-group {
-    margin-bottom: 0;
-  }
+textarea {
+  min-height: 90px;
+  resize: vertical;
 }
 
 .error {
   color: $rouge;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 p.error {
   margin: 0 0 16px;
 }
 
-/* ---------- Questions ---------- */
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  h2 {
+    margin: 0;
+    color: $marine;
+    font-size: 21px;
+    font-weight: 800;
+  }
+}
+
+.counter {
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: #ece7fc;
+  color: $violet-fonce;
+  font-size: 12px;
+  font-weight: 700;
+}
+
 .question-card {
-  padding: 24px;
   margin-bottom: 20px;
-  background: #fff;
-  border: 1px solid $bordure-claire;
-  border-inline-start: 5px solid $violet;
-  border-radius: 14px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  padding: 24px;
+  border: 1px solid #eeeaf8;
+  border-left: 5px solid $violet;
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 5px 18px rgba(43, 38, 96, 0.05);
 }
 
 .question-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 
   h3 {
     margin: 0;
-    color: $violet;
-    font-size: 19px;
+    color: $violet-fonce;
+    font-size: 16px;
+    font-weight: 800;
+  }
+}
+
+.delete-btn {
+  padding: 8px 13px;
+  border: none;
+  border-radius: 10px;
+  background: #fff0f0;
+  color: $rouge;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    background: #ffe0e0;
   }
 }
 
 .answers {
-  display: grid;
-  gap: 12px;
-  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 6px 0 10px;
 }
 
 .answer-row {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 12px;
-  background: #f8fafc;
-  border: 2px solid transparent;
-  border-radius: 12px;
-  transition: background 0.15s, border-color 0.15s;
+  padding: 10px 12px;
+  border: 1.5px solid #eeeaf8;
+  border-radius: 14px;
+  background: #fcfbff;
+  transition: 0.2s ease;
 
   &.correct {
-    background: $vert-clair;
-    border-color: #86efac;
-
-    .answer-letter {
-      background: $vert;
-      color: #fff;
-    }
+    border-color: $vert;
+    background: #e7f8f0;
   }
 }
 
 .answer-letter {
-  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 44px;
-  background: $violet-clair;
-  color: $violet;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
   border-radius: 10px;
-  font-weight: 700;
+  background: #ece7fc;
+  color: $violet-fonce;
+  font-weight: 800;
 }
 
 .answer-field {
-  flex: 1;
-  min-width: 0;
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
+  min-width: 0;
 }
 
 .correct-choice {
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 12px;
-  background: #fff;
-  border: 1px solid $bordure;
-  border-radius: 10px;
-  color: $texte-doux;
-  font-size: 13px;
-  font-weight: 600;
+  gap: 7px;
+  min-height: 40px;
+  color: $marine;
+  font-size: 12px;
+  font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
 
   input {
-    width: 16px;
-    height: 16px;
-    margin: 0;
     accent-color: $vert;
     cursor: pointer;
   }
-
-  &:has(input:checked) {
-    background: $vert;
-    border-color: $vert;
-    color: #fff;
-  }
 }
 
-/* ---------- Boutons ---------- */
-button {
-  padding: 12px 18px;
-  border: none;
-  border-radius: 10px;
-  font-size: 15px;
+.publication-group {
+  justify-content: center;
+}
+
+.publication-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: $texte;
+  font-size: 14px;
   font-weight: 600;
-  font-family: inherit;
   cursor: pointer;
-  transition: background 0.15s, transform 0.1s;
 
-  &:active {
-    transform: translateY(1px);
-  }
-
-  &:focus-visible {
-    outline: 3px solid rgba($violet, 0.35);
-    outline-offset: 2px;
+  input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+    accent-color: $violet;
+    cursor: pointer;
   }
 }
 
 .actions {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: space-between;
   gap: 14px;
   margin-top: 8px;
 }
 
-.add-btn {
-  background: $violet-clair;
-  color: $violet;
-  border: 2px dashed #c4b5fd;
+.add-btn,
+.submit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 24px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: 0.2s ease;
 
   &:hover {
-    background: #ddd6fe;
+    transform: translateY(-2px);
   }
+}
+
+.add-btn {
+  border: 1.5px solid $bordure;
+  background: white;
+  color: $violet-fonce;
 }
 
 .submit-btn {
-  display: block;
-  width: 100%;
-  padding: 14px 18px;
-  background: $violet;
-  color: #fff;
-  font-size: 16px;
-
-  &:hover {
-    background: $violet-fonce;
-  }
+  border: none;
+  background: linear-gradient(135deg, $violet, $violet-fonce);
+  color: white;
+  box-shadow: 0 8px 20px rgba(108, 77, 224, 0.3);
 }
 
-.delete-btn {
-  padding: 8px 14px;
-  background: $rouge-clair;
-  color: $rouge;
-  font-size: 14px;
-
-  &:hover {
-    background: #fecaca;
-  }
-}
-
-/* ---------- Messages ---------- */
 .message {
-  margin-top: 16px;
-  padding: 14px 16px;
-  border-radius: 10px;
-  font-weight: 500;
-  background: #f1f5f9;
-  color: #334155;
+  margin-top: 18px;
+  padding: 13px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
 
   &.message-success {
-    background: #dcfce7;
-    color: #166534;
-    border: 1px solid #86efac;
+    background: #e7f8f0;
+    color: $vert;
   }
 
   &.message-error {
-    background: $rouge-clair;
-    color: #991b1b;
-    border: 1px solid #fca5a5;
+    background: #fdecec;
+    color: $rouge;
   }
 }
 
-/* ---------- Responsive ---------- */
-@media (max-width: 800px) {
+@media (max-width: 768px) {
+  .creation {
+    padding: 24px 14px 50px;
+  }
+
   .form-row {
     grid-template-columns: 1fr;
-    gap: 20px;
-  }
-}
-
-@media (max-width: 700px) {
-  .creation {
-    padding: 20px 14px 40px;
-
-    header h1 {
-      font-size: 24px;
-    }
-  }
-
-  .panel,
-  .question-card {
-    padding: 16px;
-  }
-
-  .question-heading h3 {
-    font-size: 17px;
   }
 
   .answer-row {
     flex-wrap: wrap;
   }
 
-  .answer-field {
-    flex-basis: calc(100% - 52px);
-  }
-
   .correct-choice {
     width: 100%;
-    justify-content: center;
-    box-sizing: border-box;
+    min-height: auto;
+  }
+
+  .actions {
+    flex-direction: column;
+
+    button {
+      width: 100%;
+    }
   }
 }

@@ -18,7 +18,18 @@ import { Navbar } from './shared/components/navbar/navbar';
 export class App {
   private router = inject(Router);
 
-  afficherNavbar = signal(!this.router.url.startsWith('/passage-quiz'));
+  private routesSansNavbar = [
+    '/login',
+    '/login-etudiant',
+    '/login-professeur',
+    '/passage-quiz'
+  ];
+
+  afficherNavbar = signal(
+    !this.routesSansNavbar.some(route =>
+      this.router.url.startsWith(route)
+    )
+  );
 
   constructor() {
     this.router.events
@@ -27,9 +38,12 @@ export class App {
         const url = (event as NavigationEnd).urlAfterRedirects;
 
         this.afficherNavbar.set(
-          !url.startsWith('/passage-quiz')
+          !this.routesSansNavbar.some(route =>
+            url.startsWith(route)
+          )
         );
       });
   }
 }
+
 
