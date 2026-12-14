@@ -1,136 +1,195 @@
-<main class="resultats">
-  @if (donnees(); as data) {
-    <!-- A. En-tête -->
-    <header class="entete">
-      <span class="badge">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 9.2 8.3 2.5 9l5 4.6L6 20.3l6-3.4 6 3.4-1.5-6.7 5-4.6-6.7-.7L12 2Z"/></svg>
-        Résultats
-      </span>
-      <h1 class="entete__titre">Quiz <span class="accent">terminé !</span></h1>
-      <p class="entete__quiz">{{ titreQuiz() }}</p>
+<section class="resultats">
+  <!-- Décors d'arrière-plan -->
+  <div class="deco deco--1" aria-hidden="true"></div>
+  <div class="deco deco--2" aria-hidden="true"></div>
+  <div class="deco deco--3" aria-hidden="true"></div>
+  <div class="deco-points" aria-hidden="true"></div>
+  <div class="page">
+    <header class="entete-page">
+      <h1 class="entete-page__titre">Résultats</h1>
+      <p class="entete-page__sous-titre">
+        Consulte ton score et ta performance au quiz.
+      </p>
     </header>
 
-    <!-- B + C. Score principal et statistiques -->
-    <section class="synthese" aria-label="Synthèse du score">
-      <article class="carte carte--score" [attr.data-niveau]="appreciation().niveau">
-        <div class="anneau" role="img"
-             [attr.aria-label]="'Score : ' + score() + ' sur ' + total() + ', soit ' + pourcentage() + ' pour cent'">
-          <svg viewBox="0 0 120 120" aria-hidden="true">
-            <circle class="anneau__piste" cx="60" cy="60" r="52" />
-            <circle class="anneau__valeur" cx="60" cy="60" r="52"
-                    [style.stroke-dasharray]="circonference"
-                    [style.stroke-dashoffset]="decalageAnneau()" />
-          </svg>
-          <div class="anneau__centre">
-            <strong>{{ score() }}<small> / {{ total() }}</small></strong>
-            <span>Score final</span>
-          </div>
-        </div>
+    <div class="carte" [class.carte--resultat]="resultat() !== null">
+    @if (resultat(); as r) {
+      <!-- Bandeau du haut -->
+      <header class="bandeau">
+        <span class="bandeau__titre">{{ r.quizTitre }}</span>
+        <span class="bandeau__date">{{ dateFormatee() }}</span>
+      </header>
 
-        <div class="score__texte">
-          <div class="score__ligne">
-            <span class="score__pourcent">{{ pourcentage() }}%</span>
-            <span class="score__libelle">de réussite</span>
-          </div>
+      <div class="contenu contenu--resultat">
+        <h1 class="titre-felicitations">{{ titreMessage() }}</h1>
+        <div class="separateur" aria-hidden="true"></div>
+        <p class="sous-titre">{{ sousTitre() }}</p>
 
-          <div class="barre" role="progressbar" aria-valuemin="0" aria-valuemax="100"
-               [attr.aria-valuenow]="pourcentage()" aria-label="Taux de réussite">
-            <div class="barre__remplie" [style.width.%]="pourcentage()"></div>
-          </div>
+        <p class="intro-score">Ton score au quiz est de :</p>
 
-          <h2 class="score__titre">{{ appreciation().titre }}</h2>
-          <p class="score__message">{{ appreciation().message }}</p>
-        </div>
-      </article>
-
-      <div class="stats">
-        <article class="carte carte--stat carte--ok">
-          <span class="stat__icone" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
-          </span>
-          <div>
-            <span class="stat__libelle">Bonnes réponses</span>
-            <strong class="stat__valeur">{{ bonnesReponses() }}</strong>
-          </div>
-        </article>
-
-        <article class="carte carte--stat carte--ko">
-          <span class="stat__icone" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11"/></svg>
-          </span>
-          <div>
-            <span class="stat__libelle">Mauvaises réponses</span>
-            <strong class="stat__valeur">{{ mauvaisesReponses() }}</strong>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- D. Récapitulatif -->
-    <section class="carte recap" aria-labelledby="recap-titre">
-      <div class="recap__tete">
-        <h2 id="recap-titre">Récapitulatif des réponses</h2>
-        <span class="recap__compteur">{{ details().length }} questions</span>
-      </div>
-
-      <ol class="recap__liste">
-        @for (d of details(); track $index) {
-          <li class="question" [class.question--ok]="d.correcte" [class.question--ko]="!d.correcte">
-            <span class="question__num">{{ $index + 1 }}</span>
-
-            <div class="question__corps">
-              <p class="question__enonce">{{ d.question }}</p>
-
-              <dl class="question__reponses">
-                <div class="reponse reponse--choisie">
-                  <dt>Votre réponse</dt>
-                  <dd>{{ d.reponseChoisie || 'Aucune réponse' }}</dd>
-                </div>
-                @if (!d.correcte) {
-                  <div class="reponse reponse--bonne">
-                    <dt>Bonne réponse</dt>
-                    <dd>{{ d.bonneReponse }}</dd>
-                  </div>
-                }
-              </dl>
+        <div class="scene">
+          <!-- Anneau de score -->
+          <div class="anneau-zone">
+            <div class="anneau anneau--{{ niveau() }}">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <defs>
+                  <linearGradient id="degrade-resultat" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#a78bfa" />
+                    <stop offset="100%" stop-color="#6c4de0" />
+                  </linearGradient>
+                </defs>
+                <circle class="anneau__fond" cx="60" cy="60" r="52" />
+                <circle
+                  class="anneau__progression"
+                  cx="60"
+                  cy="60"
+                  r="52"
+                  transform="rotate(-90 60 60)"
+                  [style.stroke-dasharray]="circonference"
+                  [style.--decalage]="decalage()"
+                />
+              </svg>
+              <div
+                class="anneau__centre"
+                role="img"
+                [attr.aria-label]="'Score : ' + r.pourcentage + ' pour cent'"
+              >
+                <span class="anneau__pourcentage">{{ r.pourcentage }}<small>%</small></span>
+                <span class="anneau__score">{{ r.score }}/{{ r.totalQuestions }}</span>
+              </div>
             </div>
 
-            <span class="statut">
-              @if (d.correcte) {
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
-                Correcte
-              } @else {
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11m0-11-11 11"/></svg>
-                Incorrecte
-              }
+            <!-- Petites icônes flottantes -->
+            <span class="puce puce--etoile" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />
+              </svg>
             </span>
-          </li>
-        }
-      </ol>
-    </section>
+            <span class="puce puce--check" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M5 12l4 4 10-10" />
+              </svg>
+            </span>
+            <span class="puce puce--eclair" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M13 2L4 14h7l-1 8 9-12h-7z" />
+              </svg>
+            </span>
+          </div>
 
-    <!-- E. Actions -->
-    <section class="actions" aria-label="Actions">
-      <button type="button" class="btn btn--primaire" (click)="rejouer()">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.5h-4.5"/></svg>
-        Rejouer
-      </button>
-      <a class="btn btn--secondaire" [routerLink]="routeCatalogue">
-        Retour au catalogue
-      </a>
-    </section>
-  } @else {
-    <!-- Données absentes ou invalides -->
-    <section class="carte vide">
-      <span class="vide__icone" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d="M12 8v5m0 3.5v.01M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
-      </span>
-      <h1>Aucun résultat à afficher</h1>
-      <p>
-        Les résultats d’un quiz n’ont pas été trouvés. Passez un quiz depuis le
-        catalogue pour voir votre score ici.
-      </p>
-      <a class="btn btn--primaire" [routerLink]="routeCatalogue">Retour au catalogue</a>
-    </section>
-  }
-</main>
+          <!-- Mascotte -->
+          <div class="mascotte mascotte--{{ niveau() }}" aria-hidden="true">
+            <svg viewBox="0 0 120 150">
+              <!-- Bras -->
+              @if (reussi()) {
+                <path class="mascotte__bras" d="M34 74 Q14 64 12 40" />
+                <path class="mascotte__bras" d="M86 74 Q106 64 108 40" />
+                <circle class="mascotte__main" cx="12" cy="38" r="7" />
+                <circle class="mascotte__main" cx="108" cy="38" r="7" />
+              } @else {
+                <path class="mascotte__bras" d="M34 82 Q16 96 18 114" />
+                <path class="mascotte__bras" d="M86 82 Q104 96 102 114" />
+                <circle class="mascotte__main" cx="18" cy="116" r="7" />
+                <circle class="mascotte__main" cx="102" cy="116" r="7" />
+              }
+
+              <!-- Corps -->
+              <ellipse class="mascotte__corps" cx="60" cy="24" rx="10" ry="8" />
+              <rect class="mascotte__corps" x="30" y="28" width="60" height="92" rx="30" />
+              <ellipse class="mascotte__ventre" cx="60" cy="92" rx="20" ry="22" />
+
+              <!-- Yeux -->
+              <circle class="mascotte__oeil" cx="48" cy="62" r="10" />
+              <circle class="mascotte__oeil" cx="72" cy="62" r="10" />
+              <circle class="mascotte__pupille" cx="50" cy="64" r="5" />
+              <circle class="mascotte__pupille" cx="70" cy="64" r="5" />
+              <circle class="mascotte__reflet" cx="52" cy="62" r="1.8" />
+              <circle class="mascotte__reflet" cx="72" cy="62" r="1.8" />
+
+              <!-- Bouche -->
+              @if (reussi()) {
+                <path class="mascotte__bouche" d="M50 86 Q60 98 70 86" />
+              } @else {
+                <path class="mascotte__bouche" d="M52 93 Q60 86 68 93" />
+              }
+
+              <!-- Pieds -->
+              <ellipse class="mascotte__pied" cx="46" cy="124" rx="13" ry="6" />
+              <ellipse class="mascotte__pied" cx="74" cy="124" rx="13" ry="6" />
+            </svg>
+          </div>
+        </div>
+
+        <p class="verdict verdict--{{ niveau() }}">
+          @if (reussi()) {
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12l4 4 10-10" />
+            </svg>
+          }
+          {{ verdict() }}
+        </p>
+
+        <!-- Détails -->
+        <div class="details">
+          <div class="detail detail--ok">
+            <span class="detail__valeur">{{ r.reponsesCorrectes }}</span>
+            <span class="detail__label">Bonnes réponses</span>
+          </div>
+          <div class="detail detail--ko">
+            <span class="detail__valeur">{{ r.reponsesIncorrectes }}</span>
+            <span class="detail__label">Mauvaises réponses</span>
+          </div>
+          <div class="detail">
+            <span class="detail__valeur">{{ r.totalQuestions }}</span>
+            <span class="detail__label">Questions</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn--secondaire" (click)="voirHistorique()">
+            Voir mon historique
+          </button>
+          <button type="button" class="btn btn--principal" (click)="decouvrirLesQuiz()">
+            Découvrir les quiz
+          </button>
+        </div>
+      </div>
+    } @else {
+      <div class="contenu contenu--vide">
+        <div class="visuel">
+          <div class="icone-carre">!</div>
+          <span class="puce puce--etoile" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />
+            </svg>
+          </span>
+          <span class="puce puce--check" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M5 12l4 4 10-10" />
+            </svg>
+          </span>
+          <span class="puce puce--eclair" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M13 2L4 14h7l-1 8 9-12h-7z" />
+            </svg>
+          </span>
+        </div>
+
+        <h1 class="titre titre--centre">Aucun résultat à afficher</h1>
+        <p class="texte-vide">
+          Les résultats d'un quiz n'ont pas été trouvés. Passe un quiz depuis le catalogue pour voir ton score ici.
+        </p>
+
+        <div class="actions">
+          <button type="button" class="btn btn--principal" (click)="decouvrirLesQuiz()">
+            Découvrir les quiz
+          </button>
+          <button type="button" class="btn btn--secondaire" (click)="voirHistorique()">
+            Voir mon historique
+          </button>
+        </div>
+      </div>
+    }
+     </div>
+  </div>
+</section>

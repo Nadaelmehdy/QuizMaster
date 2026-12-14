@@ -1,179 +1,171 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
 
-import { Quiz } from '../../shared/models/quiz.model';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { Router } from '@angular/router';
 
-/* ------------------------------------------------------------------ */
-/*  Contrat de données convenu avec Membre 3 (Passage du quiz)         */
-/* ------------------------------------------------------------------ */
-
-export interface DetailReponse {
-  question: string;
-  reponseChoisie: string;
-  bonneReponse: string;
-  correcte: boolean;
-}
-
-export interface ResultatsState {
-  quiz: Quiz;
+interface Resultat {
+  id: number;
+  quizId: number;
+  quizTitre: string;
   score: number;
   totalQuestions: number;
-  detailsReponses: DetailReponse[];
+  pourcentage: number;
+  date: string;
+  reponsesCorrectes: number;
+  reponsesIncorrectes: number;
 }
 
-interface Appreciation {
-  titre: string;
-  message: string;
-  niveau: 'excellent' | 'bon' | 'moyen' | 'faible';
-}
-
-/* ------------------------------------------------------------------ */
-/*  Routes — à ajuster ici si elles diffèrent dans app.routes.ts       */
-/* ------------------------------------------------------------------ */
-
+const STORAGE_KEY = 'quizmaster_historique';
 const ROUTE_CATALOGUE = '/catalogue';
-const ROUTE_PASSAGE = '/passage-quiz'; // → /passage-quiz/:id
-
-/* ------------------------------------------------------------------ */
-/*  Validation du state reçu                                           */
-/* ------------------------------------------------------------------ */
-
-function estDetailValide(d: unknown): d is DetailReponse {
-  if (typeof d !== 'object' || d === null) return false;
-  const x = d as Record<string, unknown>;
-  return (
-    typeof x['question'] === 'string' &&
-    typeof x['reponseChoisie'] === 'string' &&
-    typeof x['bonneReponse'] === 'string' &&
-    typeof x['correcte'] === 'boolean'
-  );
-}
-
-function estStateValide(s: unknown): s is ResultatsState {
-  if (typeof s !== 'object' || s === null) return false;
-  const x = s as Record<string, unknown>;
-
-  const quiz = x['quiz'];
-  const total = x['totalQuestions'];
-  const score = x['score'];
-  const details = x['detailsReponses'];
-
-  return (
-    typeof quiz === 'object' &&
-    quiz !== null &&
-    typeof total === 'number' &&
-    Number.isInteger(total) &&
-    total > 0 &&
-    typeof score === 'number' &&
-    Number.isInteger(score) &&
-    score >= 0 &&
-    score <= total &&
-    Array.isArray(details) &&
-    details.length > 0 &&
-    details.every(estDetailValide)
-  );
-}
+const ROUTE_HISTORIQUE = '/historique';
+const CIRCONFERENCE = 326.73;
 
 @Component({
   selector: 'app-resultats',
-  standalone: true,
-  imports: [RouterLink],
   templateUrl: './resultats.html',
   styleUrl: './resultats.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Resultats {
-  private readonly router = inject(Router);
+  readonly resultat = signal<Resultat | null>(null);
+  readonly circonference = CIRCONFERENCE;
 
-  readonly routeCatalogue = ROUTE_CATALOGUE;
-
-  /** Données réelles reçues via history.state (null si absentes/invalides). */
-  readonly donnees = signal<ResultatsState | null>(this.lireState());
-
-  /* ----------------------------- Dérivés ---------------------------- */
-
-  readonly quiz = computed(() => this.donnees()?.quiz ?? null);
-  readonly titreQuiz = computed(() => this.quiz()?.titre ?? '');
-
-  readonly score = computed(() => this.donnees()?.score ?? 0);
-  readonly total = computed(() => this.donnees()?.totalQuestions ?? 0);
-  readonly details = computed(() => this.donnees()?.detailsReponses ?? []);
-
-  readonly pourcentage = computed(() => {
-    const total = this.total();
-    return total > 0 ? Math.round((this.score() / total) * 100) : 0;
+  readonly niveau = computed<'excellent' | 'moyen' | 'faible'>(() => {
+    const p = this.resultat()?.pourcentage ?? 0;
+    if (p >= 70) return 'excellent';
+    if (p >= 50) return 'moyen';
+    return 'faible';
   });
 
-  readonly bonnesReponses = computed(
-    () => this.details().filter((d) => d.correcte).length,
-  );
+  readonly reussi = computed(() => (this.resultat()?.pourcentage ?? 0) >= 50);
 
-  readonly mauvaisesReponses = computed(
-    () => this.details().length - this.bonnesReponses(),
-  );
-
-  readonly appreciation = computed<Appreciation>(() => {
-    const p = this.pourcentage();
-    if (p >= 90) {
-      return {
-        niveau: 'excellent',
-        titre: 'Performance remarquable',
-        message: 'Quasi sans faute : vous maîtrisez parfaitement ce sujet !',
-      };
+  readonly titreMessage = computed(() => {
+    switch (this.niveau()) {
+      case 'excellent': return 'Félicitations !';
+      case 'moyen': return 'Bien joué !';
+      default: return 'Courage !';
     }
-    if (p >= 70) {
-      return {
-        niveau: 'bon',
-        titre: 'Très bon résultat',
-        message: 'Belle performance, encore un petit effort pour atteindre l’excellence.',
-      };
-    }
-    if (p >= 50) {
-      return {
-        niveau: 'moyen',
-        titre: 'Bon début',
-        message: 'Vous avez les bases. Rejouez le quiz pour consolider vos acquis.',
-      };
-    }
-    return {
-      niveau: 'faible',
-      titre: 'Continuez à vous entraîner',
-      message: 'Relisez les corrections ci-dessous et retentez votre chance.',
-    };
   });
 
-  /* Anneau SVG (rayon 52 → circonférence ≈ 326.73) */
-  readonly circonference = 2 * Math.PI * 52;
-  readonly decalageAnneau = computed(
-    () => this.circonference * (1 - this.pourcentage() / 100),
+  readonly sousTitre = computed(() => {
+    switch (this.niveau()) {
+      case 'excellent':
+        return 'Tu as terminé le quiz avec brio. Continue comme ça, tu maîtrises ce sujet !';
+      case 'moyen':
+        return 'Tu as terminé le quiz. Encore un petit effort pour atteindre l’excellence.';
+      default:
+        return 'Tu as terminé le quiz. Révise un peu et retente ta chance, tu vas y arriver.';
+    }
+  });
+
+  readonly verdict = computed(() =>
+    this.reussi() ? 'Tu as réussi le quiz.' : 'Tu n’as pas encore réussi le quiz.'
   );
 
-  /* ---------------------------- Actions ----------------------------- */
+  readonly decalage = computed(() => {
+    const p = Math.min(100, Math.max(0, this.resultat()?.pourcentage ?? 0));
+    return CIRCONFERENCE * (1 - p / 100);
+  });
 
-  rejouer(): void {
-    const quiz = this.quiz() as (Quiz & { id?: string | number }) | null;
-    if (quiz?.id === undefined || quiz.id === null) {
-      this.router.navigate([ROUTE_CATALOGUE]);
+  readonly dateFormatee = computed(() => {
+    const r = this.resultat();
+    if (!r) return '';
+    const d = new Date(r.date);
+    if (isNaN(d.getTime())) return r.date;
+
+    return `${d.toLocaleDateString('fr-FR', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+    })} à ${d.toLocaleTimeString('fr-FR', {
+      hour: '2-digit',
+      minute: '2-digit',
+    })}`;
+  });
+
+  constructor(private readonly router: Router) {
+    this.charger();
+  }
+
+  decouvrirLesQuiz(): void {
+    this.router.navigate([ROUTE_CATALOGUE]);
+  }
+
+  voirHistorique(): void {
+    this.router.navigate([ROUTE_HISTORIQUE]);
+  }
+
+  private charger(): void {
+    // 1. Lire le résultat envoyé par PassageQuiz
+    const navigation = this.router.getCurrentNavigation();
+    const state = navigation?.extras.state ?? history.state;
+
+    if (
+      state?.['quiz'] &&
+      typeof state['score'] === 'number' &&
+      typeof state['totalQuestions'] === 'number' &&
+      state['totalQuestions'] > 0
+    ) {
+      const quiz = state['quiz'];
+
+      const resultat: Resultat = {
+        id: Date.now(),
+        quizId: quiz.id,
+        quizTitre: quiz.titre,
+        score: state['score'],
+        totalQuestions: state['totalQuestions'],
+        pourcentage: Math.round(
+          (state['score'] / state['totalQuestions']) * 100
+        ),
+        date: new Date().toISOString(),
+        reponsesCorrectes: state['score'],
+        reponsesIncorrectes: state['totalQuestions'] - state['score'],
+      };
+
+      this.resultat.set(resultat);
       return;
     }
-    this.router.navigate([ROUTE_PASSAGE, quiz.id]);
+
+    // 2. Sinon, lire le dernier résultat du LocalStorage
+    try {
+      const brut = localStorage.getItem(STORAGE_KEY);
+      if (!brut) return;
+
+      const donnees: unknown = JSON.parse(brut);
+      if (!Array.isArray(donnees)) return;
+
+      const valides = donnees.filter((e) => this.estValide(e)) as Resultat[];
+
+      const derniere = [...valides].sort(
+        (a, b) =>
+          this.horodatage(b) - this.horodatage(a) || b.id - a.id
+      )[0];
+
+      this.resultat.set(derniere ?? null);
+    } catch (error) {
+      console.error('Erreur chargement résultat :', error);
+      this.resultat.set(null);
+    }
   }
 
-  trackIndex(index: number): number {
-    return index;
+  private horodatage(r: Resultat): number {
+    const t = new Date(r.date).getTime();
+    return isNaN(t) ? 0 : t;
   }
 
-  /* ---------------------------- Interne ----------------------------- */
+  private estValide(element: unknown): element is Resultat {
+    if (typeof element !== 'object' || element === null) return false;
+    const r = element as Record<string, unknown>;
 
-  private lireState(): ResultatsState | null {
-    const nav = this.router.getCurrentNavigation();
-    const state: unknown = nav?.extras.state ?? history.state;
-    return estStateValide(state) ? state : null;
+    return (
+      typeof r['id'] === 'number' &&
+      typeof r['quizId'] === 'number' &&
+      typeof r['quizTitre'] === 'string' &&
+      typeof r['score'] === 'number' &&
+      typeof r['totalQuestions'] === 'number' &&
+      typeof r['pourcentage'] === 'number' &&
+      typeof r['date'] === 'string' &&
+      typeof r['reponsesCorrectes'] === 'number' &&
+      typeof r['reponsesIncorrectes'] === 'number'
+    );
   }
 }

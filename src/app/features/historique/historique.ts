@@ -1,39 +1,146 @@
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { Router } from '@angular/router';
 
-import { Component, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+interface Resultat {
+  id: number;
+  quizId: number;
+  quizTitre: string;
+  score: number;
+  totalQuestions: number;
+  pourcentage: number;
+  date: string;
+  reponsesCorrectes: number;
+  reponsesIncorrectes: number;
+}
 
-import type { Resultat } from '../../shared/models/resultat.model';
+const STORAGE_KEY = 'quizmaster_historique';
+const MAX_PARTIES = 10;
+
+// ⚠️ Vérifie cette route dans app.routes.ts
+const ROUTE_CATALOGUE = '/catalogue';
 
 @Component({
   selector: 'app-historique',
-  standalone: true,
-  imports: [CommonModule],
   templateUrl: './historique.html',
-  styleUrl: './historique.scss'
+  styleUrl: './historique.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Historique {
+  readonly resultats = signal<Resultat[]>([]);
+  readonly donneesInvalides = signal(false);
 
-  historique = signal<Resultat[]>([]);
+  readonly nombreParties = computed(() => this.resultats().length);
 
-  constructor() {
-    this.chargerHistorique();
+  readonly moyenne = computed(() => {
+    const liste = this.resultats();
+    if (liste.length === 0) return 0;
+    const somme = liste.reduce((total, r) => total + r.pourcentage, 0);
+    return Math.round(somme / liste.length);
+  });
+
+  readonly meilleurPourcentage = computed(() => {
+    const liste = this.resultats();
+    return liste.length === 0 ? 0 : Math.max(...liste.map((r) => r.pourcentage));
+  });
+
+  constructor(private readonly router: Router) {
+    this.charger();
   }
 
-  chargerHistorique(): void {
-    const donnees = localStorage.getItem('quizmaster_historique');
+  /** Relit le localStorage (bouton Actualiser). */
+  actualiser(): void {
+    this.charger();
+  }
 
-    if (donnees) {
-      try {
-        const resultats: Resultat[] = JSON.parse(donnees);
-        this.historique.set(resultats.slice(0, 10));
-      } catch {
-        this.historique.set([]);
+  jouerUnQuiz(): void {
+    this.router.navigate([ROUTE_CATALOGUE]);
+  }
+
+  retourCatalogue(): void {
+    this.router.navigate([ROUTE_CATALOGUE]);
+  }
+
+  niveau(pourcentage: number): 'excellent' | 'moyen' | 'faible' {
+    if (pourcentage >= 70) return 'excellent';
+    if (pourcentage >= 50) return 'moyen';
+    return 'faible';
+  }
+
+  formaterDate(date: string): string {
+    const d = new Date(date);
+    if (isNaN(d.getTime())) return date;
+    const jour = d.toLocaleDateString('fr-FR', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+    });
+    const heure = d.toLocaleTimeString('fr-FR', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    return `${jour} à ${heure}`;
+  }
+
+  suivi(_index: number, r: Resultat): number {
+    return r.id;
+  }
+
+  private charger(): void {
+    this.donneesInvalides.set(false);
+
+    try {
+      const brut = localStorage.getItem(STORAGE_KEY);
+
+      if (brut === null || brut.trim() === '') {
+        this.resultats.set([]);
+        return;
       }
+
+      const donnees: unknown = JSON.parse(brut);
+
+      if (!Array.isArray(donnees)) {
+        this.resultats.set([]);
+        this.donneesInvalides.set(true);
+        return;
+      }
+
+      const valides = donnees.filter((element) => this.estValide(element)) as Resultat[];
+
+      // Les plus récentes d'abord, puis on garde les 10 dernières.
+      // Le tableau stocké n'est jamais modifié.
+      const recentes = [...valides]
+        .sort((a, b) => this.horodatage(b) - this.horodatage(a) || b.id - a.id)
+        .slice(0, MAX_PARTIES);
+
+      this.resultats.set(recentes);
+
+      if (donnees.length > 0 && valides.length === 0) {
+        this.donneesInvalides.set(true);
+      }
+    } catch {
+      this.resultats.set([]);
+      this.donneesInvalides.set(true);
     }
   }
 
-  supprimerHistorique(): void {
-    localStorage.removeItem('quizmaster_historique');
-    this.historique.set([]);
+  private horodatage(r: Resultat): number {
+    const t = new Date(r.date).getTime();
+    return isNaN(t) ? 0 : t;
+  }
+
+  private estValide(element: unknown): element is Resultat {
+    if (typeof element !== 'object' || element === null) return false;
+    const r = element as Record<string, unknown>;
+    return (
+      typeof r['id'] === 'number' &&
+      typeof r['quizId'] === 'number' &&
+      typeof r['quizTitre'] === 'string' &&
+      typeof r['score'] === 'number' &&
+      typeof r['totalQuestions'] === 'number' &&
+      typeof r['pourcentage'] === 'number' &&
+      typeof r['date'] === 'string' &&
+      typeof r['reponsesCorrectes'] === 'number' &&
+      typeof r['reponsesIncorrectes'] === 'number'
+    );
   }
 }
